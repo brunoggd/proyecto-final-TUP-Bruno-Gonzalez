@@ -7,4 +7,89 @@
     <p class="usuario-card__title" [ngClass]="rol_title">
         {{ authService.rol === 'organizador' ? 'Organizador' : authService.rol === 'jugador' ? 'Jugador' : authService.rol === 'espectador' ? 'Espectador' : '' }}
     </p>
+
+    <button
+        class="usuario-card__menu-button"
+        type="button"
+        aria-label="Abrir opciones de usuario"
+        [attr.aria-expanded]="menuAbierto"
+        (click)="toggleMenu()">
+        <span aria-hidden="true">⋯</span>
+    </button>
+
+    <div class="usuario-card__dropdown" *ngIf="menuAbierto">
+        <button class="usuario-card__dropdown-item" type="button" (click)="abrirPerfil()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+            </svg>
+            <span>Editar perfil</span>
+        </button>
+        <button class="usuario-card__dropdown-item" type="button" (click)="cerrarSesion()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M10 17l5-5-5-5M15 12H3m9-8h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" />
+            </svg>
+            <span>Cerrar sesión</span>
+        </button>
+    </div>
+</div>
+
+<div class="perfil-modal-backdrop" *ngIf="modalPerfilAbierto" (click)="cerrarPerfil()">
+    <section
+        class="perfil-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="perfil-modal-title"
+        (click)="$event.stopPropagation()">
+        <button class="perfil-modal__close" type="button" aria-label="Cerrar" (click)="cerrarPerfil()">×</button>
+
+        <header class="perfil-modal__header">
+            <span class="perfil-modal__eyebrow">Tu cuenta</span>
+            <h2 id="perfil-modal-title">Editar perfil</h2>
+            <p>Actualizá tus datos personales.</p>
+        </header>
+
+        <div class="perfil-modal__loading" *ngIf="cargandoPerfil">
+            <span class="perfil-modal__spinner"></span>
+            <span>Cargando tus datos...</span>
+        </div>
+
+        <form *ngIf="!cargandoPerfil" class="perfil-modal__form" (submit)="$event.preventDefault(); guardarPerfil()">
+            <div class="perfil-modal__fields">
+                <label class="perfil-modal__field">
+                    <span>Nombre</span>
+                    <input type="text" name="nombre" [(ngModel)]="nombre" required maxlength="80" autocomplete="given-name">
+                </label>
+
+                <label class="perfil-modal__field">
+                    <span>Apellido</span>
+                    <input type="text" name="apellido" [(ngModel)]="apellido" required maxlength="80" autocomplete="family-name">
+                </label>
+
+                <label class="perfil-modal__field">
+                    <span>Fecha de nacimiento</span>
+                    <input type="date" name="fechaNacimiento" [(ngModel)]="fechaNacimiento" [max]="fechaMaxima" required>
+                </label>
+
+                <label class="perfil-modal__field perfil-modal__field--readonly">
+                    <span>Edad</span>
+                    <input type="text" [value]="edad === null ? '—' : edad + ' años'" readonly>
+                </label>
+            </div>
+
+            <div class="perfil-modal__account-type">
+                <span>Tipo de cuenta</span>
+                <strong>{{ authService.rol === 'organizador' ? 'Organizador' : authService.rol === 'jugador' ? 'Jugador' : 'Espectador' }}</strong>
+                <small>El tipo de cuenta no se puede cambiar</small>
+            </div>
+
+            <p class="perfil-modal__error" *ngIf="errorPerfil" role="alert">{{ errorPerfil }}</p>
+
+            <footer class="perfil-modal__actions">
+                <button class="perfil-modal__cancel" type="button" (click)="cerrarPerfil()" [disabled]="guardandoPerfil">Cancelar</button>
+                <button class="perfil-modal__save" type="submit" [disabled]="guardandoPerfil || !nombre.trim() || !apellido.trim() || !fechaNacimiento">
+                    {{ guardandoPerfil ? 'Guardando...' : 'Guardar cambios' }}
+                </button>
+            </footer>
+        </form>
+    </section>
 </div>

@@ -1,1 +1,39 @@
-<p>categoria-card works!</p>
+<article class="categoria-card">
+    <header class="categoria-card__header">
+        <div class="categoria-card__mark" aria-hidden="true">C</div>
+        <div class="categoria-card__heading">
+            <p class="categoria-card__eyebrow">Categoría</p>
+            <h2>{{ categoria.nombre }}</h2>
+        </div>
+    </header>
+
+    <div class="categoria-card__range">
+        <span class="categoria-card__range-label">Rango de puntos para inscribirse</span>
+        <strong>{{ categoria.puntos_minimos }}<span> — </span>{{ categoria.puntos_maximos === null ? 'Sin límite' : categoria.puntos_maximos }}</strong>
+    </div>
+
+    <div class="categoria-card__divider"></div>
+
+    <section class="categoria-card__awards" aria-label="Puntos del torneo">
+        <h3>Puntos del torneo</h3>
+        <div class="categoria-card__award-grid">
+            <div class="categoria-card__award">
+                <span>Por victoria</span>
+                <strong>+{{ categoria.puntos_por_victoria }}</strong>
+            </div>
+            <div class="categoria-card__award">
+                <span>Semifinalista</span>
+                <strong>+{{ categoria.bono_semifinalista }}</strong>
+            </div>
+            <div class="categoria-card__award">
+                <span>Finalista</span>
+                <strong>+{{ categoria.bono_finalista }}</strong>
+            </div>
+            <div class="categoria-card__award categoria-card__award--champion">
+                <span>Campeón</span>
+                <strong>+{{ categoria.bono_campeon }}</strong>
+            </div>
+        </div>
+        <p class="categoria-card__note">Se suma el bono del mejor resultado alcanzado.</p>
+    </section>
+</article>

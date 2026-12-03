@@ -1,66 +1,210 @@
-<div class="torneo-alta">
-    <div class="torneo-alta-options">
-        <button class="back-button" (click)="salirDelMenuAlta()"><img src="volver.png" alt="back" class="img"></button>
-    </div>
-    <form [formGroup]="torneoForm" (ngSubmit)="crearTorneo()" class="torneo-alta-form">
-        <div class="torneo-alta__fields">
-            <div class="torneo-alta__field">
-                <label class="label">Nombre</label>
-                <input class="input-text" type="text" formControlName="nombre" placeholder="Ej: Encuentro Zonal">
-                <span class="error" *ngIf="f.nombre.touched && f.nombre.errors?.['required']">El nombre es
-                    obligatorio</span>
-                <span class="error" *ngIf="f.nombre.touched && f.nombre.errors?.['minlength']">Debe tener al menos 3
-                    caracteres</span>
+<main class="torneo-alta" aria-labelledby="wizard-title">
+    <form [formGroup]="torneoForm" (ngSubmit)="crearTorneo()" class="torneo-alta-form" novalidate>
+        <header class="torneo-alta__header">
+            <button class="back-button" type="button" aria-label="Volver a torneos" (click)="salirDelMenuAlta()">
+                <img src="volver.png" alt="" class="torneo-alta__back-icon">
+            </button>
+            <div class="torneo-alta__heading">
+                <p class="torneo-alta__eyebrow">Gestor de torneos</p>
+                <h1 class="torneo-alta__title" id="wizard-title">Crear torneo</h1>
+                <p class="torneo-alta__description">Completá los datos paso a paso y revisalos antes de crear.</p>
             </div>
-            <div class="torneo-alta__field">
-                <label class="label">Ubicación</label>
-                <input class="input-text" type="text" formControlName="ubicacion" placeholder="Ej: Hughes, Santa Fe">
-                <span class="error" *ngIf="f.ubicacion.touched && f.ubicacion.errors?.['required']">La ubicación es
-                    obligatoria</span>
-            </div>
-            <div class="torneo-alta__field">
-                <label class="label">Cantidad de jugadores</label>
-                <select class="select" formControlName="jugadores">
-                    <option [ngValue]="16">16</option>
-                    <option [ngValue]="32">32</option>
-                    <option [ngValue]="64">64</option>
-                </select>
-                <span class="error" *ngIf="f.jugadores.touched && f.jugadores.errors?.['required']">Debe indicar la
-                    cantidad
-                    de jugadores</span>
-                <span class="error" *ngIf="f.jugadores.touched && f.jugadores.errors?.['min']">Debe haber al menos 16
-                    jugadores</span>
-            </div>
-            <div class="torneo-alta__field">
-                <label class="label">Premio</label>
-                <input class="input-number" type="number" min="0" formControlName="montoPremio">
-                <span class="error" *ngIf="f.montoPremio.touched && f.montoPremio.errors?.['min']">El premio no puede
-                    ser
-                    negativo</span>
-            </div>
-            <div class="torneo-alta__field">
-                <label class="label">Fecha inicio</label>
-                <input class="input-date" type="date" formControlName="fechaInicio">
-                <span class="error" *ngIf="f.fechaInicio.touched && f.fechaInicio.errors?.['required']">Debe ingresar
-                    una
-                    fecha</span>
-            </div>
-            <div class="torneo-alta__field">
-                <label class="label">Fecha fin</label>
-                <input class="input-date" type="date" formControlName="fechaFin">
-                <span class="error" *ngIf="f.fechaFin.touched && f.fechaFin.errors?.['required']">Debe ingresar una
-                    fecha</span>
-            </div>
-            <div class="torneo-alta__field">
-                <label class="label">Categoria</label>
-                <select class="select" formControlName="id_categoria">
-                    <option *ngFor="let c of categorias" [ngValue]="c.id_categoria"> {{ c.nombre }} </option>
-                </select>
-                <span class="error" *ngIf="f.id_categoria.touched && f.id_categoria.errors?.['required']">La categoría es obligatoria</span>
-            </div>
+            <span class="torneo-alta__header-spacer" aria-hidden="true"></span>
+
+            <nav class="torneo-alta__progress" aria-label="Progreso del formulario">
+                <div
+                    class="torneo-alta__progress-step"
+                    *ngFor="let paso of pasos; let i = index"
+                    [class.is-active]="pasoActual === i"
+                    [class.is-done]="pasoActual > i"
+                    [attr.aria-current]="pasoActual === i ? 'step' : null">
+                    <div class="torneo-alta__progress-row">
+                        <span class="torneo-alta__progress-number">{{ pasoActual > i ? '✓' : i + 1 }}</span>
+                        <span class="torneo-alta__progress-label">{{ paso }}</span>
+                    </div>
+                    <span class="torneo-alta__progress-line" *ngIf="i < pasos.length - 1"></span>
+                </div>
+            </nav>
+        </header>
+
+        <div class="torneo-alta__content">
+            <section class="torneo-alta__step" *ngIf="pasoActual === 0" aria-labelledby="step-basicos">
+                <h2 class="torneo-alta__step-title" id="step-basicos">Datos básicos</h2>
+                <p class="torneo-alta__step-description">Empecemos por identificar el torneo y su categoría.</p>
+
+                <app-advice
+                    *ngIf="errorCategorias"
+                    [message]="errorCategorias"
+                    retryLabel="Volver a cargar"
+                    (retry)="cargarCategorias()">
+                </app-advice>
+                <p class="field-hint" *ngIf="categoriasCargando">Cargando categorías…</p>
+
+                <div class="torneo-alta__fields">
+                    <div class="torneo-alta__field torneo-alta__field--full">
+                        <label class="label" for="nombre">Nombre del torneo</label>
+                        <input
+                            class="control"
+                            id="nombre"
+                            type="text"
+                            formControlName="nombre"
+                            placeholder="Ej.: Encuentro Zonal"
+                            [attr.aria-invalid]="f.nombre.touched && f.nombre.invalid">
+                        <span class="error" *ngIf="f.nombre.touched && f.nombre.errors?.['required']">El nombre es obligatorio.</span>
+                        <span class="error" *ngIf="f.nombre.touched && f.nombre.errors?.['minlength']">Debe tener al menos 3 caracteres.</span>
+                    </div>
+
+                    <div class="torneo-alta__field torneo-alta__field--full">
+                        <label class="label" for="categoria">Categoría</label>
+                        <select
+                            class="control"
+                            id="categoria"
+                            formControlName="id_categoria"
+                            [attr.aria-invalid]="f.id_categoria.touched && f.id_categoria.invalid">
+                            <option [ngValue]="0" disabled>Elegí una categoría</option>
+                            <option *ngFor="let c of categorias" [ngValue]="c.id_categoria">{{ c.nombre }}</option>
+                        </select>
+                        <span class="error" *ngIf="f.id_categoria.touched && f.id_categoria.invalid">Elegí una categoría.</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="torneo-alta__step torneo-alta__step--scrollable" *ngIf="pasoActual === 1" aria-labelledby="step-sede">
+                <h2 class="torneo-alta__step-title" id="step-sede">Sede, cupo y formato</h2>
+                <p class="torneo-alta__step-description">Definí dónde se juega, cuántos participantes habrá y el formato de los partidos.</p>
+
+                <div class="torneo-alta__fields">
+                    <div class="torneo-alta__field torneo-alta__field--full">
+                        <label class="label" for="ubicacion">Sede</label>
+                        <input
+                            class="control"
+                            id="ubicacion"
+                            type="text"
+                            formControlName="ubicacion"
+                            placeholder="Ej.: Hughes, Santa Fe"
+                            [attr.aria-invalid]="f.ubicacion.touched && f.ubicacion.invalid">
+                        <span class="field-hint">Podés indicar el club, la ciudad o ambos.</span>
+                        <span class="error" *ngIf="f.ubicacion.touched && f.ubicacion.errors?.['required']">La sede es obligatoria.</span>
+                    </div>
+
+                    <fieldset class="torneo-alta__field torneo-alta__field--full torneo-alta__capacity">
+                        <legend class="label">Cantidad de jugadores</legend>
+                        <div class="capacity-grid">
+                            <div class="capacity-option">
+                                <input id="jugadores-16" type="radio" formControlName="jugadores" [value]="16">
+                                <label for="jugadores-16"><strong>16</strong><span>jugadores</span></label>
+                            </div>
+                            <div class="capacity-option">
+                                <input id="jugadores-32" type="radio" formControlName="jugadores" [value]="32">
+                                <label for="jugadores-32"><strong>32</strong><span>jugadores</span></label>
+                            </div>
+                            <div class="capacity-option">
+                                <input id="jugadores-64" type="radio" formControlName="jugadores" [value]="64">
+                                <label for="jugadores-64"><strong>64</strong><span>jugadores</span></label>
+                            </div>
+                        </div>
+                        <span class="field-hint">El sorteo se habilita cuando se complete el cupo.</span>
+                        <span class="error" *ngIf="f.jugadores.touched && f.jugadores.invalid">Elegí un cupo válido (16, 32 o 64).</span>
+                    </fieldset>
+
+                    <fieldset class="torneo-alta__field torneo-alta__field--full torneo-alta__capacity">
+                        <legend class="label">Formato de los partidos</legend>
+                        <div class="capacity-grid capacity-grid--format">
+                            <div class="capacity-option capacity-option--format">
+                                <input id="formato-sets-3" type="radio" formControlName="formato_sets" [value]="3">
+                                <label for="formato-sets-3"><strong>Al mejor de 3</strong><span>Gana quien llegue a 2 sets</span></label>
+                            </div>
+                            <div class="capacity-option capacity-option--format">
+                                <input id="formato-sets-5" type="radio" formControlName="formato_sets" [value]="5">
+                                <label for="formato-sets-5"><strong>Al mejor de 5</strong><span>Gana quien llegue a 3 sets</span></label>
+                            </div>
+                        </div>
+                        <span class="field-hint">Esta elección quedará fija al crear el torneo.</span>
+                    </fieldset>
+                </div>
+            </section>
+
+            <section class="torneo-alta__step" *ngIf="pasoActual === 2" aria-labelledby="step-fechas">
+                <h2 class="torneo-alta__step-title" id="step-fechas">Fechas y premio</h2>
+                <p class="torneo-alta__step-description">Indicá el período previsto y, si corresponde, el premio.</p>
+
+                <div class="torneo-alta__fields torneo-alta__fields--dates">
+                    <div class="torneo-alta__field">
+                        <label class="label" for="fechaInicio">Fecha de inicio</label>
+                        <input
+                            class="control"
+                            id="fechaInicio"
+                            type="date"
+                            formControlName="fechaInicio"
+                            [attr.aria-invalid]="f.fechaInicio.touched && f.fechaInicio.invalid">
+                        <span class="error" *ngIf="f.fechaInicio.touched && f.fechaInicio.errors?.['required']">Elegí la fecha de inicio.</span>
+                    </div>
+
+                    <div class="torneo-alta__field">
+                        <label class="label" for="fechaFin">Fecha de finalización</label>
+                        <input
+                            class="control"
+                            id="fechaFin"
+                            type="date"
+                            formControlName="fechaFin"
+                            [min]="f.fechaInicio.value || null"
+                            [attr.aria-invalid]="f.fechaFin.touched && (f.fechaFin.invalid || fechasInvalidas())">
+                        <span class="error" *ngIf="f.fechaFin.touched && f.fechaFin.errors?.['required']">Elegí la fecha de finalización.</span>
+                        <span class="error" *ngIf="f.fechaFin.touched && fechasInvalidas()">Debe ser igual o posterior al inicio.</span>
+                    </div>
+
+                    <div class="torneo-alta__field torneo-alta__field--full">
+                        <label class="label" for="montoPremio">Premio (opcional)</label>
+                        <input
+                            class="control"
+                            id="montoPremio"
+                            type="number"
+                            min="0"
+                            step="100"
+                            formControlName="montoPremio"
+                            placeholder="0"
+                            [attr.aria-invalid]="f.montoPremio.touched && f.montoPremio.invalid">
+                        <span class="field-hint">Dejalo en cero si el torneo no tiene premio en dinero.</span>
+                        <span class="error" *ngIf="f.montoPremio.touched && f.montoPremio.errors?.['min']">El premio no puede ser negativo.</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="torneo-alta__step torneo-alta__step--scrollable" *ngIf="pasoActual === 3" aria-labelledby="step-revision">
+                <h2 class="torneo-alta__step-title" id="step-revision">Revisá los datos</h2>
+                <p class="torneo-alta__step-description">Así se va a mostrar el torneo antes de publicarse.</p>
+
+                <div class="summary-grid">
+                    <div class="summary-item"><span>Nombre</span><strong>{{ f.nombre.value || '—' }}</strong></div>
+                    <div class="summary-item"><span>Categoría</span><strong>{{ categoriaSeleccionadaNombre }}</strong></div>
+                    <div class="summary-item"><span>Sede</span><strong>{{ f.ubicacion.value || '—' }}</strong></div>
+                    <div class="summary-item"><span>Cupo</span><strong>{{ f.jugadores.value }} jugadores</strong></div>
+                    <div class="summary-item"><span>Formato</span><strong>{{ f.formato_sets.value === 5 ? 'Al mejor de 5 sets' : 'Al mejor de 3 sets' }}</strong></div>
+                    <div class="summary-item"><span>Inicio</span><strong>{{ f.fechaInicio.value || '—' }}</strong></div>
+                    <div class="summary-item"><span>Finalización</span><strong>{{ f.fechaFin.value || '—' }}</strong></div>
+                    <div class="summary-item summary-item--full"><span>Premio</span><strong>{{ f.montoPremio.value ? '$' + f.montoPremio.value : 'Sin premio en dinero' }}</strong></div>
+                </div>
+                <p class="review-note">Al crear el torneo, la inscripción queda abierta. El organizador podrá iniciar el sorteo cuando se complete el cupo.</p>
+                <app-advice
+                    *ngIf="errorCreacion"
+                    [message]="errorCreacion"
+                    [showRetry]="false">
+                </app-advice>
+            </section>
         </div>
-        <div class="torneo-alta__submit-section">
-            <button class="submit-button" type="submit">Crear torneo</button>
-        </div>
+
+        <footer class="torneo-alta__footer">
+            <div class="torneo-alta__footer-side">
+                <button class="wizard-button wizard-button--quiet" type="button" (click)="salirDelMenuAlta()">Salir</button>
+                <button class="wizard-button" type="button" *ngIf="pasoActual > 0" (click)="volverPaso()">← Volver</button>
+            </div>
+            <span class="torneo-alta__step-count">Paso {{ pasoActual + 1 }} de {{ pasos.length }}</span>
+            <div class="torneo-alta__footer-side torneo-alta__footer-side--end">
+                <button class="wizard-button wizard-button--primary" type="button" *ngIf="pasoActual < pasos.length - 1" (click)="avanzarPaso()">Continuar →</button>
+                <button class="wizard-button wizard-button--primary" type="submit" *ngIf="pasoActual === pasos.length - 1" [disabled]="guardando">
+                    {{ guardando ? 'Creando…' : 'Crear torneo' }}
+                </button>
+            </div>
+        </footer>
     </form>
-</div>
+</main>

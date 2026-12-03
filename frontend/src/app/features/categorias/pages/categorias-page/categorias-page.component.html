@@ -1,1 +1,54 @@
-<p>categorias-page works!</p>
+<main class="categorias-page">
+    <header class="categorias-page__header">
+        <a class="categorias-page__back" routerLink="/torneos" aria-label="Volver a torneos">←</a>
+        <div class="categorias-page__heading">
+            <p class="categorias-page__eyebrow">Gestor de torneos</p>
+            <h1>Categorías</h1>
+            <p>Administrá los niveles, requisitos y puntos de tus torneos.</p>
+        </div>
+        <button class="categorias-page__create" type="button" *ngIf="soyOrganizador()" (click)="abrirModalAlta()">
+            <span aria-hidden="true">＋</span> Nueva categoría
+        </button>
+    </header>
+
+    <p class="categorias-page__notice categorias-page__notice--success" *ngIf="mensajeExito" role="status">
+        <span>{{ mensajeExito }}</span>
+        <button type="button" aria-label="Cerrar aviso" (click)="mensajeExito = null">×</button>
+    </p>
+
+    <section class="categorias-page__content" aria-label="Listado de categorías">
+        <div class="categorias-page__loading" *ngIf="cargando">
+            <span class="categorias-page__spinner"></span>
+            <span>Cargando categorías…</span>
+        </div>
+
+        <div class="categorias-page__notice categorias-page__notice--error" *ngIf="errorCarga && !cargando" role="alert">
+            <span>{{ errorCarga }}</span>
+            <button type="button" (click)="cargarCategorias()">Reintentar</button>
+        </div>
+
+        <div class="categorias-page__empty" *ngIf="!cargando && !errorCarga && categorias.length === 0">
+            <span class="categorias-page__empty-mark" aria-hidden="true">C</span>
+            <h2>Todavía no hay categorías</h2>
+            <p *ngIf="soyOrganizador()">Creá la primera para definir requisitos y puntos.</p>
+            <p *ngIf="!soyOrganizador()">Pronto se publicarán las categorías disponibles.</p>
+            <button class="categorias-page__create" type="button" *ngIf="soyOrganizador()" (click)="abrirModalAlta()">Crear primera categoría</button>
+        </div>
+
+        <div class="categorias-page__grid" *ngIf="!cargando && !errorCarga && categorias.length > 0">
+            <app-categoria-card *ngFor="let categoria of categorias" [categoria]="categoria"></app-categoria-card>
+        </div>
+    </section>
+</main>
+
+<div class="categoria-modal-backdrop" *ngIf="modalAltaAbierto" (click)="cerrarModalAlta()">
+    <section class="categoria-modal" role="dialog" aria-modal="true" aria-labelledby="categoria-form-title" (click)="$event.stopPropagation()">
+        <button class="categoria-modal__close" type="button" aria-label="Cerrar formulario" (click)="cerrarModalAlta()" [disabled]="guardando">×</button>
+        <app-categoria-alta
+            [guardando]="guardando"
+            [errorCreacion]="errorCreacion"
+            (crear)="crearCategoria($event)"
+            (cancelar)="cerrarModalAlta()">
+        </app-categoria-alta>
+    </section>
+</div>

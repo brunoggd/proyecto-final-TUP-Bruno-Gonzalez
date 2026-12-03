@@ -14,6 +14,9 @@ export class RegisterFormComponent {
   private fb = inject(FormBuilder);
   private router = inject(Router);
 
+  readonly pasos = ['Datos personales', 'Acceso', 'Rol', 'Revisión'];
+  pasoActual = 0;
+
   registerForm = this.fb.group({
     nombre: ['', Validators.required],
     apellido: ['', Validators.required],
@@ -24,6 +27,12 @@ export class RegisterFormComponent {
   });
 
   registrarse(): void {
+    if (this.registerForm.invalid) {
+      this.registerForm.markAllAsTouched();
+      this.pasoActual = this.obtenerPrimerPasoInvalido();
+      return;
+    }
+
     if (this.registerForm.valid) {
       const persona: Omit<Persona, 'id_persona'> = {
         ...(this.registerForm.value as Omit<Persona, 'id_persona'>),
@@ -45,5 +54,34 @@ export class RegisterFormComponent {
     } else {
       console.log('Formulario inválido');
     }
+  }
+
+  avanzarPaso(): void {
+    const controles = [
+      [this.f.nombre, this.f.apellido, this.f.fecha_nacimiento],
+      [this.f.email, this.f.contrasena],
+      [this.f.rol],
+      []
+    ][this.pasoActual];
+
+    controles.forEach(control => control.markAsTouched());
+    if (controles.some(control => control.invalid)) return;
+
+    this.pasoActual = Math.min(this.pasoActual + 1, this.pasos.length - 1);
+  }
+
+  volverPaso(): void {
+    this.pasoActual = Math.max(this.pasoActual - 1, 0);
+  }
+
+  private obtenerPrimerPasoInvalido(): number {
+    if (this.f.nombre.invalid || this.f.apellido.invalid || this.f.fecha_nacimiento.invalid) return 0;
+    if (this.f.email.invalid || this.f.contrasena.invalid) return 1;
+    if (this.f.rol.invalid) return 2;
+    return 3;
+  }
+
+  get f() {
+    return this.registerForm.controls;
   }
 }

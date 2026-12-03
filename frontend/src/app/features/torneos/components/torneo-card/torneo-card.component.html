@@ -1,24 +1,67 @@
-<div class="torneo-card" [ngClass]="{'mi-torneo' : esMiTorneo}" [ngClass]="torneo.estado">
-    <div class="torneo-card__button-and-logo">
-        <div class="torneo-card__button">
-            <button class="button" (click)="eliminarTorneo()" *ngIf="soyOrganizador() && esMiTorneo">
-                <img src="eliminar-2.png" alt="delete-tournament" class="delete-button-icon">
-            </button>
-            <button class="button" (click)="anotarseAlTorneo()" *ngIf="soyJugador() && torneo.estado === 'inscripcion_abierta'">
-                <img src="flecha-derecha.png" alt="right-arrow" class="button-icon">
-            </button>
-        </div>
-        <div class="torneo-card__logo" (click)="seleccionar()">
-            <img src="tournamentLogo.png" alt="logo" class="tournament-icon">
-            <p class="advice" *ngIf="esMiTorneo">¡Este torneo es tuyo!</p>
-            <p class="torneo-status"> {{ torneo.estado === 'inscripcion_abierta' ? 'Inscripción abierta' : torneo.estado === 'en_curso' ? 'En curso' : torneo.estado === 'finalizado' ? 'Finalizado' : '' }} </p>
-        </div>
+<article
+    class="torneo-card"
+    [ngClass]="{
+        'mi-torneo': esMiTorneo,
+        'inscripcion_abierta': torneo.estado === 'inscripcion_abierta',
+        'en_curso': torneo.estado === 'en_curso',
+        'finalizado': torneo.estado === 'finalizado'
+    }">
+
+    <div class="torneo-card__actions">
+        <span class="torneo-card__owner" *ngIf="esMiTorneo">Tu torneo</span>
+        <span class="torneo-card__actions-spacer"></span>
+        <button
+            class="torneo-card__icon-button torneo-card__icon-button--delete"
+            type="button"
+            aria-label="Eliminar torneo"
+            title="Eliminar torneo"
+            (click)="eliminarTorneo()"
+            *ngIf="soyOrganizador() && esMiTorneo">
+            <img src="eliminar-2.png" alt="" aria-hidden="true">
+        </button>
+        <button
+            class="torneo-card__icon-button torneo-card__icon-button--join"
+            type="button"
+            aria-label="Inscribirme al torneo"
+            title="Inscribirme al torneo"
+            (click)="anotarseAlTorneo()"
+            *ngIf="soyJugador() && torneo.estado === 'inscripcion_abierta'">
+            <img src="flecha-derecha.png" alt="" aria-hidden="true">
+        </button>
     </div>
-    <div class="torneo-card__info">
-        <p class="bottom-title"><img src="trofeo.png" alt="trophy" class="small-icon"> {{ torneo.nombre }} </p>
-        <p class="bottom-title"><img src="calendario.png" alt="calendar" class="small-icon"> {{ torneo.fechaInicio | date: 'dd/MM/yyyy'}} </p>
-        <p class="bottom-title"><img src="ubicacion.png" alt="location" class="small-icon"> {{ torneo.ubicacion }} </p>
-        <p class="bottom-title" *ngIf="torneo.montoPremio > 0"><img src="premio.png" alt="prize" class="small-icon"> ${{ torneo.montoPremio }} </p>
-        <p class="bottom-title"><img src="categoria.png" alt="category" class="small-icon"> Categoría {{ nombreCategoria }} </p>
+
+    <div class="torneo-card__content" role="button" tabindex="0" (click)="seleccionar()"
+        (keydown.enter)="seleccionar()" (keydown.space)="$event.preventDefault(); seleccionar()"
+        [attr.aria-label]="'Ver torneo ' + torneo.nombre">
+        <div class="torneo-card__identity">
+            <span class="torneo-card__logo-wrap" aria-hidden="true">
+                <img src="tournamentLogo.png" alt="">
+            </span>
+            <span class="torneo-card__status">
+                <span class="torneo-card__status-dot" aria-hidden="true"></span>
+                {{ torneo.estado === 'inscripcion_abierta' ? 'Inscripción abierta' : torneo.estado === 'en_curso' ? 'En curso' : torneo.estado === 'finalizado' ? 'Finalizado' : 'Próximamente' }}
+            </span>
+            <h2 class="torneo-card__name">{{ torneo.nombre }}</h2>
+            <p class="torneo-card__category">Categoría · {{ nombreCategoria || 'Sin especificar' }}</p>
+        </div>
+
+        <div class="torneo-card__details">
+            <div class="torneo-card__detail">
+                <img src="ubicacion.png" alt="" aria-hidden="true">
+                <span>{{ torneo.ubicacion }}</span>
+            </div>
+            <div class="torneo-card__detail">
+                <img src="calendario.png" alt="" aria-hidden="true">
+                <span>{{ torneo.fechaInicio | date: 'dd/MM/yyyy' }}</span>
+            </div>
+            <div class="torneo-card__detail torneo-card__detail--prize" *ngIf="torneo.montoPremio > 0; else sinPremio">
+                <img src="premio.png" alt="" aria-hidden="true">
+                <span>Premio <strong>${{ torneo.montoPremio }}</strong></span>
+            </div>
+            <ng-template #sinPremio>
+                <div class="torneo-card__detail torneo-card__detail--prize torneo-card__detail--empty" aria-hidden="true"></div>
+            </ng-template>
+        </div>
+        <span class="torneo-card__open-hint">Ver torneo <span aria-hidden="true">↗</span></span>
     </div>
-</div>
+</article>

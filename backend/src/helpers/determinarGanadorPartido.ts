@@ -17,16 +17,20 @@ function ganadorDelSet(set: ResultadoSet): 1 | 2 | null {
     return null;
 }
 
-export function determinarGanadorPartido(sets: ResultadoSet[], idJugador1: number, idJugador2: number): number | null {
+export function determinarGanadorPartido(
+    sets: ResultadoSet[],
+    idJugador1: number,
+    idJugador2: number,
+    formatoSets: 3 | 5
+): number | null {
     let setsJugador1 = 0;
     let setsJugador2 = 0;
+    const setsNecesarios = formatoSets === 5 ? 3 : 2;
 
     const ordenados = [...sets].sort((a, b) => a.numero_set - b.numero_set);
 
     for (const set of ordenados) {
-        if (setsJugador1 === 2 || setsJugador2 === 2) {
-            break
-        };
+        if (setsJugador1 === setsNecesarios || setsJugador2 === setsNecesarios) break;
 
         const ganador = ganadorDelSet(set);
 
@@ -39,13 +43,9 @@ export function determinarGanadorPartido(sets: ResultadoSet[], idJugador1: numbe
         }
     }
 
-    if (setsJugador1 === 2) {
-        return idJugador1;
-    }
+    if (setsJugador1 === setsNecesarios) return idJugador1;
     
-    if (setsJugador2 === 2) {
-        return idJugador2;
-    }
+    if (setsJugador2 === setsNecesarios) return idJugador2;
 
     return null;
 }

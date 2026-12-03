@@ -1,7 +1,7 @@
 <div class="partido" [ngClass]="{'seleccionado': seleccionado}">
     <div class="partido__top">
         <p class="partido__title">Ronda {{ partido.numero_ronda }} - Partido {{ partido.numero_partido }} - {{ partido.fecha | date: 'dd/MM/yyyy' }} - {{ partido.hora }}</p>
-        <button class="partido__edit-button" (click)="seleccionarPartido(partido.id_partido)"><img src="editar.png" alt="edit" class="partido__img"></button>
+        <button class="partido__edit-button" *ngIf="!soloLectura" (click)="seleccionarPartido(partido.id_partido)"><img src="editar.png" alt="edit" class="partido__img"></button>
     </div>
     <div class="partido__player-1">
         <div class="partido__player-1-name">

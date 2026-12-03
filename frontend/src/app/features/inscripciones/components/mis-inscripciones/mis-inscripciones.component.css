@@ -1,0 +1,305 @@
+:host {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    align-self: stretch;
+}
+
+.mis-inscripciones {
+    box-sizing: border-box;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+    padding: 20px;
+    color: #edf6eb;
+    border: 1px solid rgba(187, 224, 178, .22);
+    border-radius: 22px;
+    background: linear-gradient(150deg, rgba(20, 57, 37, .98), rgba(9, 30, 21, .98));
+    box-shadow: 0 18px 38px rgba(0, 0, 0, .25), inset 0 1px rgba(255, 255, 255, .07);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(165, 206, 151, .42) transparent;
+}
+
+.mis-inscripciones::-webkit-scrollbar {
+    width: 7px;
+}
+
+.mis-inscripciones::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.mis-inscripciones::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 99px;
+    background: rgba(165, 206, 151, .42);
+    background-clip: padding-box;
+}
+
+.mis-inscripciones__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.mis-inscripciones__eyebrow {
+    margin: 0 0 4px;
+    color: #9dc494;
+    font-size: .7rem;
+    font-weight: 750;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+}
+
+.mis-inscripciones__header h2 {
+    margin: 0;
+    color: #f3f8f0;
+    font-size: 1.4rem;
+    line-height: 1.15;
+}
+
+.mis-inscripciones__count {
+    min-width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    padding: 0 8px;
+    color: #112619;
+    font-size: .88rem;
+    font-weight: 800;
+    border-radius: 50%;
+    background: #a9d58f;
+}
+
+.mis-inscripciones__divider {
+    height: 1px;
+    background: linear-gradient(90deg, rgba(178, 220, 159, .48), rgba(178, 220, 159, 0));
+}
+
+.mis-inscripciones__list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.inscripcion-item {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 15px;
+    border: 1px solid rgba(188, 221, 182, .14);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .045);
+}
+
+.inscripcion-item__heading {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.inscripcion-item__heading h3 {
+    margin: 0;
+    color: #f2f8ef;
+    font-size: 1.05rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.inscripcion-item__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 9px;
+    color: #b4e4ae;
+    font-size: .7rem;
+    font-weight: 700;
+    border: 1px solid rgba(151, 208, 139, .2);
+    border-radius: 999px;
+    background: rgba(104, 166, 89, .1);
+}
+
+.inscripcion-item__status--en_curso {
+    color: #ffc58e;
+    border-color: rgba(255, 185, 124, .2);
+    background: rgba(196, 119, 61, .1);
+}
+
+.inscripcion-item__status--finalizado {
+    color: #c2d0c6;
+    border-color: rgba(194, 208, 198, .18);
+    background: rgba(194, 208, 198, .07);
+}
+
+.inscripcion-item__status-dot {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 8px currentColor;
+}
+
+.inscripcion-item__details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    margin: 0;
+}
+
+.inscripcion-item__details>div {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.inscripcion-item__details dt {
+    color: #91aa96;
+    font-size: .7rem;
+}
+
+.inscripcion-item__details dd {
+    margin: 0;
+    color: #e0eadf;
+    font-size: .8rem;
+    overflow-wrap: anywhere;
+}
+
+.inscripcion-item__capacity {
+    grid-column: 1 / -1;
+}
+
+.inscripcion-item__progress {
+    height: 5px;
+    margin-top: 4px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, .1);
+}
+
+.inscripcion-item__progress span {
+    height: 100%;
+    display: block;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #7dbf72, #b3df94);
+    transition: width .2s ease;
+}
+
+.inscripcion-item__prize {
+    grid-column: 1 / -1;
+    padding-top: 8px;
+    border-top: 1px solid rgba(188, 221, 182, .12);
+}
+
+.inscripcion-item__prize dd {
+    color: #d9f1c9;
+    font-weight: 700;
+}
+
+.inscripcion-item__cancel {
+    min-height: 39px;
+    align-self: flex-start;
+    padding: 8px 12px;
+    color: #f1d1ca;
+    font: inherit;
+    font-size: .78rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid rgba(221, 142, 125, .3);
+    border-radius: 11px;
+    background: rgba(133, 58, 44, .16);
+    transition: background-color .18s ease, border-color .18s ease;
+}
+
+.inscripcion-item__cancel:hover:not(:disabled) {
+    border-color: rgba(235, 155, 136, .62);
+    background: rgba(150, 68, 51, .28);
+}
+
+.inscripcion-item__cancel:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.inscripcion-item__cancel:focus-visible {
+    outline: 3px solid rgba(235, 155, 136, .48);
+    outline-offset: 2px;
+}
+
+.mis-inscripciones__empty {
+    margin: 0;
+    padding: 22px 16px;
+    color: #c1d2c2;
+    font-size: .88rem;
+    line-height: 1.5;
+    text-align: center;
+    border: 1px dashed rgba(188, 221, 182, .25);
+    border-radius: 15px;
+    background: rgba(255, 255, 255, .025);
+}
+
+.mis-inscripciones__loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 28px 10px;
+    color: #b9cbb9;
+    font-size: .85rem;
+}
+
+.mis-inscripciones__spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(202, 228, 194, .25);
+    border-top-color: #acd699;
+    border-radius: 50%;
+    animation: mis-inscripciones-spin .7s linear infinite;
+}
+
+@keyframes mis-inscripciones-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 920px) {
+    :host {
+        position: static;
+    }
+
+    .mis-inscripciones {
+        max-height: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .mis-inscripciones {
+        padding: 16px;
+        border-radius: 19px;
+    }
+
+    .inscripcion-item {
+        padding: 13px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .inscripcion-item__progress span,
+    .mis-inscripciones__spinner {
+        transition: none;
+        animation-duration: 1.5s;
+    }
+}

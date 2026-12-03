@@ -5,15 +5,57 @@
     background: linear-gradient(#001F02, #061206);
 }
 
+.torneos--jugador {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    box-sizing: border-box;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.torneos--jugador .search-section {
+    display: flex;
+    flex: none;
+    height: auto;
+    min-height: 0;
+}
+
+.torneos--jugador .search-section__search-bar,
+.torneos--jugador .search-section__filters {
+    height: auto;
+    flex-grow: 0;
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+app-advice.torneos__feedback {
+    position: fixed;
+    z-index: 1201;
+    top: 18px;
+    left: 50%;
+    width: min(calc(100vw - 32px), 680px);
+    transform: translateX(-50%);
+}
+
 .torneos__gestion {
     display: flex;
-    flex-direction: row;
     justify-content: center;
     align-items: center;
     text-align: center;
     width: 100%;
-    height: 75vh;
-    border-bottom: 2px solid rgb(0, 54, 0);
+    height: 70vh;
+}
+
+.torneos__gestion--jugador {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    align-items: start;
+    gap: 20px;
+    height: auto;
+    min-height: 70vh;
+    padding: 20px clamp(5px, 3vw, 10px) 15px;
 }
 
 .torneos__gestion-resultados {
@@ -25,51 +67,250 @@
     flex-wrap: wrap;
     overflow: auto;
     overflow-x: hidden;
-    width: 25%;
+    width: 100%;
     height: 100%;
     flex-grow: 1;
     padding: 10px;
     gap: 10px;
 }
 
-.torneos_gestion-resultados-small {
-    flex-direction: column;
-    width: 25%;
-    height: 85vh;
-    flex-grow: 1;
-    border-right: 2px solid rgb(0, 54, 0);
-}
-
-.torneos_gestion-resultados-small-torneos {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    align-content: flex-start;
-    flex-wrap: wrap;
-    overflow: auto;
-    width: 100%;
-    height: 88%;
-    flex-grow: 1;
-    gap: 10px;
-    padding: 10px 0;
-    border-bottom: 2px solid rgb(0, 54, 0);
-}
-
-.torneos__gestion-panel-torneo {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    flex-wrap: wrap;
-    overflow: auto;
-    width: 75%;
+.torneos--jugador .torneos__gestion {
     height: 100%;
-    flex-grow: 1;
-    gap: 10px;
-    padding: 10px 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.torneos--jugador .torneos__gestion--jugador {
+    box-sizing: border-box;
+    height: 100%;
+    min-height: 0;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    overflow: hidden;
+}
+
+.torneos--jugador .torneos__gestion--jugador .torneos__gestion-resultados {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.torneos__gestion--jugador .torneos__gestion-resultados {
+    align-content: start;
+    height: min(70vh, calc(100vh - 220px));
+    min-height: 430px;
+}
+
+.torneos__sin-resultados {
+    align-self: center;
+    width: min(100%, 640px);
+    margin: auto;
+    padding: 24px;
+    color: #d1dfd0;
+    text-align: center;
+    border: 1px dashed rgba(190, 220, 185, .28);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .035);
+}
+
+@media (max-width: 920px) {
+    .torneos__gestion--jugador {
+        grid-template-columns: minmax(0, 1fr);
+        align-items: stretch;
+    }
+
+    .torneos__gestion--jugador app-mis-inscripciones { order: -1; }
+
+    .torneos__gestion--jugador .torneos__gestion-resultados {
+        height: auto;
+        min-height: 55vh;
+    }
+
+    .torneos--jugador .torneos__gestion--jugador {
+        grid-template-rows: minmax(0, .9fr) minmax(0, 1.1fr);
+    }
+
+    .torneos--jugador .torneos__gestion--jugador .torneos__gestion-resultados {
+        height: 100%;
+        min-height: 0;
+    }
+
+    .torneos--jugador app-mis-inscripciones {
+        height: 100%;
+        min-height: 0;
+    }
+}
+
+.torneo-modal-backdrop {
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    padding: 24px;
+    background: rgba(3, 15, 6, .84);
+    animation: modal-fade-in .18s ease-out;
+}
+
+.torneo-modal {
+    position: relative;
+    width: min(1200px, 96vw);
+    max-height: 92vh;
+    overflow: auto;
+    border: 1px solid rgba(184, 225, 173, .25);
+    border-radius: 26px;
+    background: #102b16;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, .42);
+    animation: modal-rise-in .2s ease-out;
+}
+
+/* En seguimiento, el modal no desplaza: el scroll queda en las rondas. */
+.torneo-modal--solo-lectura {
+    display: flex;
+    flex-direction: column;
+    height: min(92vh, calc(100vh - 48px));
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.torneo-modal__close {
+    position: absolute;
+    z-index: 2;
+    top: 18px;
+    right: 20px;
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, .3);
+    border-radius: 50%;
+    background: rgba(0, 35, 8, .75);
+    color: white;
+    font-size: 1.8rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background .18s ease, transform .18s ease;
+}
+
+.torneo-modal__close:hover {
+    transform: rotate(90deg);
+    background: #087a22;
+}
+
+.torneo-modal__close:focus-visible {
+    outline: 3px solid #b7f7a6;
+    outline-offset: 3px;
+}
+
+/* Vista de seguimiento que ven los jugadores dentro del modal. */
+.torneo-progreso {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+    padding: clamp(20px, 4vw, 42px);
+    color: #f3f7ef;
+}
+
+.torneo-progreso app-partidos-page {
+    display: block;
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+}
+
+.torneo-progreso__header {
+    display: flex;
+    align-items: center;
+    min-height: 150px;
+    flex: 0 0 auto;
+    margin: 0 0 24px;
+    padding: clamp(20px, 4vw, 32px);
+    border: 1px solid rgba(194, 232, 177, .2);
+    border-radius: 20px;
+    background: linear-gradient(120deg, #174b27, #102c19 72%);
+}
+
+.torneo-progreso__header > div {
+    min-width: 0;
+}
+
+.torneo-progreso__header p:not(.torneo-progreso__estado) {
+    margin: 0;
+    color: #c4d8c2;
+}
+
+.torneo-progreso__estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 12px;
+    padding: 6px 11px;
+    border: 1px solid rgba(190, 235, 166, .35);
+    border-radius: 999px;
+    background: rgba(4, 24, 9, .45);
+    color: #d7f5c8;
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.torneo-progreso__estado::before {
+    width: 9px;
+    height: 9px;
+    flex: 0 0 9px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 4px currentColor;
+    content: '';
+}
+
+.torneo-progreso__estado--inscripcion_abierta {
+    color: lightgreen;
+}
+
+.torneo-progreso__estado--en_curso {
+    color: lightsalmon;
+}
+
+.torneo-progreso__estado--finalizado {
+    color: lightgray;
+}
+
+.torneo-progreso__header h2 {
+    margin: 0 0 8px;
+    color: #fff;
+    font-size: clamp(1.5rem, 4vw, 2.25rem);
+    overflow-wrap: anywhere;
+}
+
+.torneo-progreso__vacio {
+    margin: 20px 0 0;
+    padding: 24px;
+    border: 1px dashed rgba(194, 232, 177, .35);
+    border-radius: 16px;
+    color: #d6e4d2;
+    text-align: center;
+}
+
+/* Evita que las cards se estiren y mantiene un espacio uniforme entre ellas. */
+.torneos__gestion-resultados > div {
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+}
+
+@keyframes modal-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes modal-rise-in {
+    from { opacity: 0; transform: translateY(10px) scale(.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .torneos__title {
@@ -84,7 +325,7 @@
     justify-content: center;
     align-items: center;
     width: 100%;
-    height: 15vh;
+    height: 20vh;
     background: rgba(0, 0, 0, 0.153);
     border-bottom: 2px solid rgb(0, 54, 0);
 }
@@ -107,20 +348,74 @@
     gap: 10px;
 }
 
-.torneo-alta-button {
+.torneos__quick-actions {
+    grid-column: 1;
+    display: flex;
     justify-self: start;
-    padding: 5px 10px;
-    border-radius: 10px;
-    border: 2px solid green;
-    background: rgb(0, 61, 0);
-    color: white;
-    font-size: 1.5rem;
-    transition: all 0.25s;
+    align-items: center;
+    gap: 8px;
 }
 
-.torneo-alta-button:hover {
-    background: rgb(0, 101, 0);
+.weather-button {
+    width: 10%;
+    height: 5%;
+}
+
+.weather-img {
+    object-fit: contain;
+    width: 100%;
+    height: 100%;
+    opacity: 0.67;
+}
+
+.torneo-alta-button,
+.categoria-alta-button,
+.weather-button {
+    display: inline-flex;
+    min-height: 40px;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    color: #eff8ec;
+    font: inherit;
+    font-size: .8rem;
+    font-weight: 700;
+    white-space: nowrap;
     cursor: pointer;
+    border: 1px solid rgba(155, 226, 125, .4);
+    border-radius: 11px;
+    background: rgba(0, 61, 0, .72);
+    transition: background-color .18s ease, transform .18s ease, border-color .18s ease;
+}
+
+.torneo-alta-button:hover,
+.categoria-alta-button:hover,
+.weather-button:hover {
+    transform: translateY(-1px);
+    border-color: rgba(175, 239, 147, .72);
+    background: rgba(0, 101, 0, .82);
+}
+
+.torneo-alta-button span:first-child,
+.categoria-alta-button span:first-child { font-size: 1.1rem; line-height: .8; }
+
+.categoria-alta-button {
+    color: #d9edcf;
+    border-color: rgba(196, 238, 180, .22);
+    background: rgba(255, 255, 255, .055);
+}
+
+.categoria-alta-button:hover { background: rgba(255, 255, 255, .1); }
+
+.weather-button {
+    padding: 5px;
+}
+
+.weather-button:hover {
+    .weather-img {
+        opacity: 1;
+    }
 }
 
 .search-section__filters {
@@ -162,12 +457,186 @@
 }
 
 .alta-torneos {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
+    position: fixed;
+    z-index: 1100;
+    inset: 0;
+    display: grid;
+    place-items: center;
     width: 100%;
     height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
     background: linear-gradient(#001c04, #08270c);
+}
+
+.alta-torneos app-torneo-alta {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+@media (max-width: 700px) {
+    .search-section {
+        height: auto;
+        min-height: 150px;
+        padding: 12px 10px;
+        gap: 12px;
+    }
+
+    .search-section__search-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        height: auto;
+        padding: 0;
+    }
+
+    .torneos__quick-actions { order: 1; justify-content: center; width: 100%; }
+
+    .search-container {
+        order: 2;
+        width: 100%;
+    }
+
+    .search-input {
+        width: min(100%, 500px);
+    }
+
+    .search-section__filters {
+        flex-wrap: wrap;
+        height: auto;
+        gap: 8px;
+    }
+
+    .select {
+        width: auto;
+        max-width: 45vw;
+    }
+
+    .torneos__gestion {
+        height: auto;
+        min-height: 65vh;
+    }
+
+    .torneos__gestion--jugador {
+        grid-template-columns: minmax(0, 1fr);
+        align-items: stretch;
+        gap: 16px;
+        padding: 14px;
+    }
+
+    .torneos__gestion--jugador app-mis-inscripciones {
+        order: -1;
+    }
+
+    .torneos__gestion--jugador .torneos__gestion-resultados {
+        height: auto;
+        min-height: 0;
+    }
+
+    .torneos--jugador .torneos__gestion--jugador {
+        grid-template-rows: minmax(0, .9fr) minmax(0, 1.1fr);
+    }
+
+    .torneos--jugador .torneos__gestion--jugador .torneos__gestion-resultados {
+        height: 100%;
+        min-height: 0;
+    }
+
+    .torneos--jugador app-mis-inscripciones {
+        height: 100%;
+        min-height: 0;
+    }
+
+    .torneos__gestion-resultados {
+        align-content: flex-start;
+    }
+
+    .torneo-modal-backdrop {
+        align-items: start;
+        padding: 10px;
+    }
+
+    .torneo-modal {
+        width: 100%;
+        max-height: 96vh;
+        border-radius: 18px;
+    }
+
+    .torneo-modal--solo-lectura {
+        height: calc(100dvh - 20px);
+        max-height: none;
+    }
+
+    .torneo-modal__close {
+        top: 12px;
+        right: 12px;
+    }
+
+    .torneo-progreso {
+        padding: 68px 14px 18px;
+    }
+
+    .torneo-progreso__header {
+        min-height: 0;
+        margin-bottom: 16px;
+        padding: 20px;
+        border-radius: 16px;
+    }
+}
+
+@media (max-width: 420px) {
+    .search-section__filters {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        justify-content: stretch;
+        text-align: left;
+    }
+
+    .search-section__filters .select {
+        width: 100%;
+        max-width: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .torneo-modal-backdrop,
+    .torneo-modal {
+        animation: none;
+    }
+}
+
+/* Firefox */
+.torneo-modal,
+.torneos__gestion-resultados {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(190, 220, 185, .35) transparent;
+}
+
+/* Chrome, Edge y Safari */
+.torneo-modal::-webkit-scrollbar,
+.torneos__gestion-resultados::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.torneo-modal::-webkit-scrollbar-track,
+.torneos__gestion-resultados::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.torneo-modal::-webkit-scrollbar-thumb,
+.torneos__gestion-resultados::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: rgba(190, 220, 185, .35);
+    background-clip: padding-box;
+}
+
+.torneo-modal::-webkit-scrollbar-thumb:hover,
+.torneos__gestion-resultados::-webkit-scrollbar-thumb:hover {
+    background: rgba(190, 220, 185, .6);
+    background-clip: padding-box;
 }

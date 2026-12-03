@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
+import { Categoria } from '../../../../core/interfaces/categoria.interface';
 
 @Component({
   selector: 'app-categoria-card',
@@ -6,5 +7,5 @@ import { Component } from '@angular/core';
   styleUrl: './categoria-card.component.css'
 })
 export class CategoriaCardComponent {
-
+  @Input() categoria!: Categoria;
 }

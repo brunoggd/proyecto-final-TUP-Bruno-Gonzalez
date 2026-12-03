@@ -57,6 +57,25 @@ interface PartidoMetaRow extends RowDataPacket {
 
 interface TorneoRondaRow extends RowDataPacket {
     fechaInicio: string;
+    estado: 'inscripcion_abierta' | 'en_curso' | 'finalizado';
+    formato_sets: 3 | 5;
+    puntos_otorgados: number | boolean;
+    puntos_por_victoria: number;
+    bono_semifinalista: number;
+    bono_finalista: number;
+    bono_campeon: number;
+}
+
+interface TorneoEditableRow extends RowDataPacket {
+    estado: 'inscripcion_abierta' | 'en_curso' | 'finalizado';
+    formato_sets: 3 | 5;
+}
+
+interface JugadorPuntosRow extends RowDataPacket {
+    id_persona: number;
+    rol: string;
+    victorias: number;
+    ultima_ronda: number;
 }
 
 export type UpdateSetsResult =
@@ -64,7 +83,8 @@ export type UpdateSetsResult =
     | { estado: 'RONDA_CERRADA' }
     | { estado: 'RESULTADO_GUARDADO'; ganador: number | null }
     | { estado: 'RONDA_CREADA'; ganador: number; numero_ronda: number; partidos_creados: number }
-    | { estado: 'CAMPEON_DETERMINADO'; ganador: number };
+    | { estado: 'CAMPEON_DETERMINADO'; ganador: number }
+    | { estado: 'TORNEO_FINALIZADO' };
 
 interface PartidoRondaMetaRow extends RowDataPacket {
     id_torneo: number;
@@ -74,7 +94,8 @@ interface PartidoRondaMetaRow extends RowDataPacket {
 type ResultadoRondaEditable =
     | { estado: 'PARTIDO_NO_ENCONTRADO' }
     | { estado: 'RONDA_CERRADA' }
-    | { estado: 'RONDA_ABIERTA'; id_torneo: number; numero_ronda: number };
+    | { estado: 'RONDA_ABIERTA'; id_torneo: number; numero_ronda: number; formato_sets: 3 | 5 }
+    | { estado: 'TORNEO_FINALIZADO' };
 
 async function comprobarRondaEditable(connection: PoolConnection, idPartido: number): Promise<ResultadoRondaEditable> {
     const [inicial] = await connection.query<PartidoRondaMetaRow[]>(
@@ -88,12 +109,16 @@ async function comprobarRondaEditable(connection: PoolConnection, idPartido: num
     const idTorneo = inicial[0].id_torneo;
 
     // Serializa los cambios de sets y resultados dentro del torneo.
-    const [torneos] = await connection.query<RowDataPacket[]>(
-        `SELECT id_torneo FROM torneos WHERE id_torneo = ? FOR UPDATE`, [idTorneo]
+    const [torneos] = await connection.query<TorneoEditableRow[]>(
+        `SELECT estado, formato_sets FROM torneos WHERE id_torneo = ? FOR UPDATE`, [idTorneo]
     );
 
     if (torneos.length === 0) {
         return { estado: 'PARTIDO_NO_ENCONTRADO' };
+    }
+
+    if (torneos[0].estado === 'finalizado') {
+        return { estado: 'TORNEO_FINALIZADO' };
     }
 
     const [partidos] = await connection.query<PartidoRondaMetaRow[]>(
@@ -117,8 +142,69 @@ async function comprobarRondaEditable(connection: PoolConnection, idPartido: num
     return {
         estado: 'RONDA_ABIERTA',
         id_torneo: idTorneo,
-        numero_ronda: numeroRonda
+        numero_ronda: numeroRonda,
+        formato_sets: torneos[0].formato_sets
     };
+}
+
+async function otorgarPuntosDelTorneo(connection: PoolConnection, idTorneo: number, idPartidoFinal: number, idCampeon: number, numeroRondaFinal: number, torneo: TorneoRondaRow): Promise<void> {
+    if (Number(torneo.puntos_otorgados) === 1) return;
+
+    const [finalistas] = await connection.query<ParticipantePartidoRow[]>(
+        `SELECT id_persona FROM participaciones WHERE id_partido = ?`, [idPartidoFinal]
+    );
+
+    const idFinalistaPerdedor = finalistas
+        .map(finalista => Number(finalista.id_persona))
+        .find(idPersona => idPersona !== idCampeon);
+
+    if (idFinalistaPerdedor === undefined) {
+        throw new Error('FINAL_SIN_DOS_JUGADORES');
+    }
+
+    const [jugadores] = await connection.query<JugadorPuntosRow[]>(
+        `SELECT
+            p.id_persona,
+            r.nombre AS rol,
+            COUNT(DISTINCT CASE
+                WHEN pa.ganador = p.id_persona THEN pa.id_partido
+            END) AS victorias,
+            MAX(pa.numero_ronda) AS ultima_ronda
+        FROM partidos pa
+        INNER JOIN participaciones part ON part.id_partido = pa.id_partido
+        INNER JOIN personas p ON p.id_persona = part.id_persona
+        INNER JOIN roles r ON r.id_persona = p.id_persona
+        WHERE pa.id_torneo = ?
+        GROUP BY p.id_persona, r.nombre`,
+        [idTorneo]
+    );
+
+    for (const jugador of jugadores) {
+        if (jugador.rol !== 'jugador') continue;
+
+        const idPersona = Number(jugador.id_persona);
+        const victorias = Number(jugador.victorias);
+        const ultimaRonda = Number(jugador.ultima_ronda);
+
+        let bono = 0;
+
+        if (idPersona === idCampeon) {
+            bono = Number(torneo.bono_campeon);
+        } else if (idPersona === idFinalistaPerdedor) {
+            bono = Number(torneo.bono_finalista);
+        } else if (ultimaRonda === numeroRondaFinal - 1) {
+            bono = Number(torneo.bono_semifinalista);
+        }
+
+        const puntosGanados =
+            victorias * Number(torneo.puntos_por_victoria) + bono;
+
+        if (puntosGanados > 0) {
+            await connection.query(
+                `UPDATE personas SET puntos = puntos + ? WHERE id_persona = ?`, [puntosGanados, idPersona]
+            );
+        }
+    }
 }
 
 export const partidoModel = {
@@ -252,13 +338,30 @@ export const partidoModel = {
 
             // Serializa cambios del cuadro de este torneo.
             const [torneos] = await connection.query<TorneoRondaRow[]>(
-                `SELECT DATE_FORMAT(fechaInicio, '%Y-%m-%d') AS fechaInicio FROM torneos WHERE id_torneo = ? FOR UPDATE`,
+                `SELECT
+                    DATE_FORMAT(t.fechaInicio, '%Y-%m-%d') AS fechaInicio,
+                    t.estado,
+                    t.formato_sets,
+                    t.puntos_otorgados,
+                    c.puntos_por_victoria,
+                    c.bono_semifinalista,
+                    c.bono_finalista,
+                    c.bono_campeon
+                FROM torneos t
+                INNER JOIN categorias c ON c.id_categoria = t.id_categoria
+                WHERE t.id_torneo = ?
+                FOR UPDATE`,
                 [idTorneo]
             );
 
             if (torneos.length === 0) {
                 await connection.rollback();
                 return { estado: 'PARTIDO_NO_ENCONTRADO' };
+            }
+
+            if (torneos[0].estado === 'finalizado') {
+                await connection.rollback();
+                return { estado: 'TORNEO_FINALIZADO' };
             }
 
             // Volver a leer y bloquear el partido dentro de la transacción.
@@ -312,7 +415,8 @@ export const partidoModel = {
             const ganador = determinarGanadorPartido(
                 setsGuardados,
                 participantes[0].id_persona,
-                participantes[1].id_persona
+                participantes[1].id_persona,
+                torneos[0].formato_sets
             );
 
             await connection.query(
@@ -339,8 +443,12 @@ export const partidoModel = {
 
             // Una ronda que contiene un solo partido es la final.
             if (partidosRonda.length === 1) {
-                await connection.query(`UPDATE torneos SET estado = 'finalizado' WHERE id_torneo = ?`, [idTorneo]);
-                
+                await otorgarPuntosDelTorneo(connection, idTorneo, partidosRonda[0].id_partido, ganador, numeroRonda, torneos[0]);
+
+                await connection.query(
+                    `UPDATE torneos SET estado = 'finalizado', puntos_otorgados = TRUE WHERE id_torneo = ?`, [idTorneo]
+                );
+
                 await connection.commit();
                 return { estado: 'CAMPEON_DETERMINADO', ganador };
             }
@@ -398,7 +506,7 @@ export const partidoModel = {
         }
     },
 
-    async createSet(idPartido: number): Promise<'PARTIDO_NO_ENCONTRADO' | 'RONDA_CERRADA' | 'SET_CREADO'> {
+    async createSet(idPartido: number): Promise<'PARTIDO_NO_ENCONTRADO' | 'RONDA_CERRADA' | 'SET_CREADO' | 'LIMITE_SETS_ALCANZADO' | 'PARTIDO_YA_RESUELTO' | 'TORNEO_FINALIZADO'> {
         const connection = await pool.getConnection();
 
         try {
@@ -411,12 +519,32 @@ export const partidoModel = {
                 return comprobacion.estado;
             }
 
+            const [partidos] = await connection.query<RowDataPacket[]>(
+                `SELECT ganador FROM partidos WHERE id_partido = ? FOR UPDATE`,
+                [idPartido]
+            );
+
+            if (partidos.length === 0) {
+                await connection.rollback();
+                return 'PARTIDO_NO_ENCONTRADO';
+            }
+
+            if (partidos[0].ganador !== null) {
+                await connection.rollback();
+                return 'PARTIDO_YA_RESUELTO';
+            }
+
             const [filas] = await connection.query<RowDataPacket[]>(
                 `SELECT COALESCE(MAX(numero_set), 0) + 1 AS proximo_set FROM sets_partido WHERE id_partido = ?`,
                 [idPartido]
             );
 
             const numeroSet = Number(filas[0].proximo_set);
+
+            if (numeroSet > comprobacion.formato_sets) {
+                await connection.rollback();
+                return 'LIMITE_SETS_ALCANZADO';
+            }
 
             await connection.query(
                 `INSERT INTO sets_partido (id_partido, numero_set, games_jugador1, games_jugador2) VALUES (?, ?, 0, 0)`,
@@ -440,7 +568,7 @@ export const partidoModel = {
         }
     },
 
-    async removeSet(idSet: number): Promise<'SET_NO_ENCONTRADO' | 'RONDA_CERRADA' | 'SET_ELIMINADO'> {
+    async removeSet(idSet: number): Promise<'SET_NO_ENCONTRADO' | 'RONDA_CERRADA' | 'SET_ELIMINADO' | 'TORNEO_FINALIZADO'> {
         const connection = await pool.getConnection();
 
         try {
@@ -467,6 +595,11 @@ export const partidoModel = {
             if (comprobacion.estado === 'RONDA_CERRADA') {
                 await connection.rollback();
                 return 'RONDA_CERRADA';
+            }
+
+            if (comprobacion.estado === 'TORNEO_FINALIZADO') {
+                await connection.rollback();
+                return 'TORNEO_FINALIZADO';
             }
 
             const [eliminacion] = await connection.query<ResultSetHeader>(

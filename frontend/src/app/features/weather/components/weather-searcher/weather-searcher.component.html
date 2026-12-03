@@ -1,0 +1,45 @@
+<div class="weather">
+    <header class="weather__header">
+        <button type="button" class="weather__back" (click)="volver()">
+            <span>‹</span>
+            <span>Volver</span>
+        </button>
+        <h1 class="weather__title">Consultas climáticas</h1>
+    </header>
+
+    <main class="wrapper">
+        <div class="container">
+            <h2 class="container__title">¿Cómo está el clima?</h2>
+            <input type="text" #cityInput class="input-text"
+                placeholder="Nombre de la ciudad (Ej: Buenos Aires)"
+                (keydown.enter)="loadWeatherResults(cityInput.value, countryInput.value)">
+            <input type="text" #countryInput class="input-text"
+                placeholder="Código del país (Ej: Arg) - Opcional"
+                (keydown.enter)="loadWeatherResults(cityInput.value, countryInput.value)">
+            <button class="button" [disabled]="loading()"
+                (click)="loadWeatherResults(cityInput.value, countryInput.value)">
+                Obtener Clima
+            </button>
+        </div>
+
+        @if (loading()) {
+            <div class="weather-loader">
+                <app-loader-1></app-loader-1>
+            </div>
+        } @else if (error()) {
+            <div class="weather-info weather-info--error">
+                <p>{{ error() }}</p>
+            </div>
+        } @else {
+            @if (weather(); as data) {
+                <div class="weather-info">
+                    <h2>Clima en {{ data.name }}</h2>
+                    <p>Temperatura: {{ data.main.temp }}</p>
+                    <p>Descripción: {{ data.weather[0].description }}</p>
+                    <p>Humedad: {{ data.main.humidity }}%</p>
+                    <p>Velocidad: {{ data.wind.speed }} m/s</p>
+                </div>
+            }
+        }
+    </main>
+</div>

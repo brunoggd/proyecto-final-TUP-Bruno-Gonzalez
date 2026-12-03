@@ -1,7 +1,7 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Persona } from '../interfaces/persona.interface';
+import { PerfilPersona, Persona } from '../interfaces/persona.interface';
 
 @Injectable({
   providedIn: 'root'
@@ -26,6 +26,14 @@ export class PersonaService {
 
   getById(id: number): Observable<Persona> {
     return this.http.get<Persona>(`${this.apiUrl}/${id}`, { headers: this.getHeaders() });
+  }
+
+  getMiPerfil(): Observable<PerfilPersona> {
+    return this.http.get<PerfilPersona>(`${this.apiUrl}/perfil`, { headers: this.getHeaders() });
+  }
+
+  updateMiPerfil(perfil: Pick<PerfilPersona, 'nombre' | 'apellido' | 'fecha_nacimiento'>): Observable<PerfilPersona> {
+    return this.http.put<PerfilPersona>(`${this.apiUrl}/perfil`, perfil, { headers: this.getHeaders() });
   }
 
   create(persona: Omit<Persona, 'id_persona'>): Observable<Persona> {

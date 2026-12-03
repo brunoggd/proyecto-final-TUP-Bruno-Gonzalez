@@ -6,10 +6,12 @@ import autorizarRoles from "../middlewares/autorizarRoles.middleware";
 
 const router = Router();
 
-router.get('/',         verificarToken, autorizarRoles('organizador'),                          personaController.getAll);
-router.get('/:id',      verificarToken, autorizarRoles('organizador','jugador','espectador'),   personaController.getById);
-router.post('/',        verificarToken, autorizarRoles('organizador'),                          personaController.create);
-router.put('/:id',      verificarToken, autorizarRoles('organizador','jugador','espectador'),   personaController.update);
-router.delete('/:id',   verificarToken, autorizarRoles('organizador'),                          personaController.remove);
+router.get('/perfil',   verificarToken,                                                       personaController.getMiPerfil);
+router.put('/perfil',   verificarToken,                                                       personaController.updateMiPerfil);
+router.get('/',         verificarToken, autorizarRoles('organizador'),                        personaController.getAll);
+router.get('/:id',      verificarToken, autorizarRoles('organizador','jugador','espectador'), personaController.getById);
+router.post('/',        verificarToken, autorizarRoles('organizador'),                        personaController.create);
+router.put('/:id',      verificarToken, autorizarRoles('organizador','jugador','espectador'), personaController.update);
+router.delete('/:id',   verificarToken, autorizarRoles('organizador'),                        personaController.remove);
 
 export default router;

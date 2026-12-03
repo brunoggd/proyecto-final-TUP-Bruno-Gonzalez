@@ -145,6 +145,13 @@ export const updateSets = async (req: Request<IdParams>, res: Response) => {
         return;
     }
 
+    if (resultado.estado === 'TORNEO_FINALIZADO') {
+        res.status(409).json({
+            error: 'No se pueden modificar resultados porque el torneo ya finalizó'
+        });
+        return;
+    }
+
     if (resultado.estado === 'CAMPEON_DETERMINADO') {
         res.json({
             mensaje: 'Resultado actualizado; se determinó el campeón',
@@ -191,6 +198,27 @@ export const createSet = async (req: Request<IdParams>, res: Response) => {
         return;
     }
 
+    if (resultado === 'TORNEO_FINALIZADO') {
+        res.status(409).json({
+            error: 'No se pueden modificar los sets porque el torneo ya finalizó'
+        });
+        return;
+    }
+
+    if (resultado === 'PARTIDO_YA_RESUELTO') {
+        res.status(409).json({
+            error: 'El partido ya tiene un ganador y no admite más sets'
+        });
+        return;
+    }
+
+    if (resultado === 'LIMITE_SETS_ALCANZADO') {
+        res.status(409).json({
+            error: 'Se alcanzó la cantidad máxima de sets permitida para este torneo'
+        });
+        return;
+    }
+
     res.status(201).json({ ok: true });
 };
 
@@ -212,6 +240,11 @@ export const removeSet = async (req: Request<IdParams>, res: Response) => {
 
     if (resultado === 'RONDA_CERRADA') {
         res.status(409).json({ error: 'No se pueden modificar los sets: ya se avanzó a una ronda posterior' });
+        return;
+    }
+
+    if (resultado === 'TORNEO_FINALIZADO') {
+        res.status(409).json({ error: 'No se pueden modificar los sets porque el torneo ya finalizó' });
         return;
     }
 

@@ -1,125 +1,115 @@
+/* ==========================================================================
+   Torneo editor · liquid glass
+   Va dentro del modal (que ya tiene blur), así que acá el vidrio es
+   translúcido + borde de luz + brillo interior, sin backdrop-filter anidado.
+   Los tokens se heredan a torneo-editor-campo y torneo-jugador-inscripto-card.
+   ========================================================================== */
+
+:host {
+    --glass-bg: rgba(255, 255, 255, .07);
+    --glass-bg-hover: rgba(255, 255, 255, .14);
+    --glass-border: rgba(255, 255, 255, .18);
+    --glass-border-hover: rgba(190, 255, 170, .5);
+    --tint: rgba(80, 190, 90, .18);
+    --tint-hover: rgba(90, 210, 100, .3);
+    --panel-shadow: 0 6px 18px rgba(0, 0, 0, .18), inset 0 1px 0 rgba(255, 255, 255, .18);
+    --focus: #c9ffb5;
+    --radius: 18px;
+    --ease: .18s ease;
+}
+
+/* ---------- Contenedor ---------- */
 .torneo-editor {
+    position: relative;
     display: flex;
     flex-direction: column;
-    width: 70vw;
-    height: 82vh;
-    background-color: #1fae1d5a;
-    box-shadow: 0 0 15px #0d450c5a;
-    border-radius: 25px;
-    padding: 2%;
     gap: 10px;
-    animation: appear 0.2s ease-in-out;
+    width: 100%;
+    height: min(84vh, 860px);
+    min-height: 560px;
+    padding: clamp(14px, 2vw, 24px);
+    overflow: hidden;
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    background: linear-gradient(145deg, rgba(60, 170, 80, .2), rgba(6, 30, 13, .35));
+    box-shadow: 0 14px 36px rgba(0, 0, 0, .26), inset 0 1px 0 rgba(255, 255, 255, .2);
 }
 
+/* Reflejo de luz diagonal */
+.torneo-editor::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(130deg, rgba(255, 255, 255, .1), transparent 34%, transparent 70%, rgba(115, 230, 105, .06));
+    pointer-events: none;
+}
+
+.torneo-editor > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* ---------- Paneles de vidrio compartidos ---------- */
+.torneo-editor__torneo-name,
+.torneo-editor__info-section,
+.torneo-editor__info-inscriptos {
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    background: linear-gradient(145deg, var(--tint), var(--glass-bg));
+    box-shadow: var(--panel-shadow);
+}
+
+/* ---------- Encabezado ---------- */
 .torneo-editor__torneo-name {
     display: flex;
-    flex-direction: row;
-    justify-self: center;
-    align-self: center;
     justify-content: space-between;
     align-items: center;
+    align-self: center;
+    width: min(96%, 1000px);
+    min-height: 58px;
+    padding: 8px 14px;
     text-align: center;
-    width: 100%;
-    height: 7vh;
-    background-color: #1fae1d77;
-    border-radius: 25px;
-    box-shadow: 0 0 15px 0 #0d440c77;
-}
-
-.torneo-name, .torneo-editor__field--title {
-    color: white;
-    font-family: 'title-3';
-    font-size: 1.1rem;
 }
 
 .torneo-name {
     padding: 0 20px;
+    color: #fff;
+    font-family: 'title-3';
+    font-size: 1.1rem;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, .35);
 }
 
+.back-button {
+    width: 5%;
+    height: 60%;
+    border: none;
+    background: none;
+    cursor: pointer;
+    transition: filter var(--ease);
+}
+
+.back-button:hover { filter: brightness(1.5); }
+
+.img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* ---------- Cuerpo ---------- */
 .torneo-editor__info {
     display: flex;
-    flex-direction: row;
-    width: 100%;
-    height: 75%;
     flex-grow: 1;
     gap: 10px;
+    width: 100%;
+    height: 75%;
 }
 
 .torneo-editor__info-section {
     display: flex;
     width: 70%;
-    border-radius: 10px;
-    background: #0B5414;
-    box-shadow: 0 0 15px 0 #05270983;
-}
-
-.torneo-editor__torneo-datos {
-    display: flex;
-    flex-direction: row;
-    justify-content: start;
-    align-items: flex-start;
-    flex-wrap: wrap;
-    overflow: auto;
-    text-align: center;
-    width: 65%;
-    height: 100%;
-    flex-grow: 1;
-    gap: 10px;
-    padding: 10px 0;
-}
-
-.torneo-editor__info-inscriptos {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    width: 30%;
-    height: 100%;
-    flex-grow: 1;
-    background: #0B5414;
-    border-radius: 10px;
-    box-shadow: 0 0 15px 0 #0031037e;
-}
-
-.torneo-editor__info-inscriptos--header {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    width: 100%;
-    height: 10%;
-    border-radius: 10px 10px 0 0;
-    background: #007d08;
-}
-
-.torneo-editor__info-inscriptos--title {
-    color: white;
-    font-family: 'title-3';
-}
-
-.input-date {
-    width: 35%;
-    padding: 5px;
-    border-radius: 10px;
-    border: 2px solid greenyellow;
-}
-
-.torneo-editor__info-inscriptos--jugadores {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: start;
-    text-align: center;
-    flex-wrap: wrap;
-    overflow: auto;
-    width: 100%;
-    height: 100%;
-    flex-grow: 1;
-    padding: 10px 0;
-    gap: 10px;
-    border-radius: 0 0 10px 10px;
+    min-width: 0;
 }
 
 .torneo-editor__actions {
@@ -127,71 +117,163 @@
     flex-direction: column;
     justify-content: flex-start;
     align-items: flex-start;
-    text-align: center;
-    width: 35%;
     gap: 10px;
+    width: 35%;
     padding: 10px 0;
-}
-
-.torneo-editor__field {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
     text-align: center;
-    width: 50%;
-    height: 10%;
-    padding: 10px;
-    margin-top: 10px;
-    margin-left: 10px;
-    background: green;
-    border-radius: 15px;
 }
 
-.img {
-    object-fit: contain;
+.torneo-editor__torneo-datos {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: start;
+    align-items: flex-start;
+    flex-grow: 1;
+    gap: 10px;
+    width: 65%;
+    height: 100%;
+    padding: 10px 0;
+    overflow: auto;
+    text-align: center;
+}
+
+/* ---------- Inscriptos ---------- */
+.torneo-editor__info-inscriptos {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    flex-grow: 1;
+    width: 30%;
+    height: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-align: center;
+}
+
+.torneo-editor__info-inscriptos--header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 10%;
+    min-height: 48px;
+    padding: 8px;
+    border-bottom: 1px solid var(--glass-border);
+    background: linear-gradient(110deg, rgba(80, 190, 90, .32), rgba(20, 100, 40, .3));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+
+.torneo-editor__info-inscriptos--title {
+    color: #fff;
+    font-family: 'title-3';
+}
+
+.torneo-editor__info-inscriptos--jugadores {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: start;
+    flex-grow: 1;
+    gap: 10px;
     width: 100%;
     height: 100%;
+    padding: 10px 0;
+    overflow: auto;
+    text-align: center;
 }
 
-.button {
-    width: 10%;
-    height: 100%;
-    background: none;
-    border: none;
-    transition: all 0.25s;
-}
-
-.button:hover {
-    transform: scale(1.1) translateX(-3px);
-    cursor: pointer;
-}
-
+/* ---------- Botones de acción ---------- */
 .action-button {
-    padding: 10px;
-    border-radius: 10px;
-    border: 2px solid green;
-    background: rgb(0, 79, 0);
-    color: white;
     margin-left: 10px;
-    transition: all 0.25s;
+    padding: 10px 14px;
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--tint-hover), var(--glass-bg));
+    box-shadow: var(--panel-shadow);
+    color: #fff;
+    cursor: pointer;
+    transition: transform var(--ease), background var(--ease), border-color var(--ease);
 }
 
 .action-button:hover {
-    background: rgb(0, 50, 0);
-    cursor: pointer;
-    padding: 10px 20px;
+    transform: translateY(-2px);
+    border-color: var(--glass-border-hover);
+    background: linear-gradient(135deg, rgba(100, 220, 110, .45), var(--glass-bg-hover));
 }
 
-.back-button {
-    background: none;
-    border: none;
-    width: 5%;
-    height: 60%;
-    transition: all 0.25s;
+.action-button:focus-visible,
+.back-button:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
 }
 
-.back-button:hover {
-    filter: brightness(1.5);
-    cursor: pointer;
+/* ---------- Scrollbars ---------- */
+.torneo-editor__info-inscriptos--jugadores,
+.torneo-editor__torneo-datos {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(190, 220, 185, .4) transparent;
+}
+
+.torneo-editor__info-inscriptos--jugadores::-webkit-scrollbar,
+.torneo-editor__torneo-datos::-webkit-scrollbar { width: 8px; }
+
+.torneo-editor__info-inscriptos--jugadores::-webkit-scrollbar-thumb,
+.torneo-editor__torneo-datos::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: rgba(190, 220, 185, .4) padding-box;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 850px) {
+    .torneo-editor {
+        height: auto;
+        min-height: 86vh;
+        padding: 62px 14px 16px;
+        overflow: visible;
+    }
+
+    .torneo-editor__info {
+        flex-direction: column;
+        height: auto;
+    }
+
+    .torneo-editor__info-section {
+        flex-direction: column;
+        width: 100%;
+        min-height: 420px;
+    }
+
+    .torneo-editor__actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        width: 100%;
+        padding: 10px;
+    }
+
+    .torneo-editor__torneo-datos {
+        width: 100%;
+        height: auto;
+    }
+
+    .torneo-editor__info-inscriptos {
+        width: 100%;
+        min-height: 220px;
+    }
+}
+
+/* ---------- Accesibilidad ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .action-button,
+    .back-button { transition: none; }
+    .action-button:hover { transform: none; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    :host {
+        --glass-bg: rgba(20, 60, 30, .92);
+        --tint: rgba(30, 90, 45, .95);
+    }
 }

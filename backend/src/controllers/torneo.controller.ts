@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { torneoModel, type TorneoInput } from "../models/torneo.model";
+import { torneoModel, type EstadoTorneo, type TorneoInput, type TorneoCreateInput, type FormatoSets } from "../models/torneo.model";
 
 type RequestConPersona = Request & {
     persona?: {
@@ -45,6 +45,17 @@ function isTorneoInput(body: any): body is TorneoInput {
         body.fechaFin.trim() !== ''
     );
 }
+
+function parseFormatoSets(value: any): FormatoSets | null {
+    const formato = Number(value);
+    return formato === 3 || formato === 5 ? formato : null;
+}
+
+const ESTADOS_TORNEO: EstadoTorneo[] = [
+    'inscripcion_abierta',
+    'en_curso',
+    'finalizado'
+];
 
 // --- NUEVO - COSAS PARA LA PAGINACION ---
 
@@ -127,14 +138,16 @@ async function ejecutarFiltro(req: RequestConPersona, res: Response, idCreador?:
 
     const sede = typeof req.query.sede === 'string' ? req.query.sede : undefined;
 
-    const resultado = await torneoModel.filter(
-        nombre,
-        categoria,
-        sede,
-        pagination.limit,
-        pagination.offset,
-        idCreador
-    );
+    const estadoQuery = req.query.estado;
+
+    if ( estadoQuery !== undefined && estadoQuery !== '' && ( typeof estadoQuery !== 'string' || !ESTADOS_TORNEO.includes(estadoQuery as EstadoTorneo) )) {
+        res.status(400).json({ error: 'Estado de torneo inválido' });
+        return;
+    }
+
+    const estado = typeof estadoQuery === 'string' && estadoQuery !== '' ? estadoQuery as EstadoTorneo : undefined;
+
+    const resultado = await torneoModel.filter(nombre, categoria, sede, pagination.limit, pagination.offset, idCreador, estado);
 
     res.json(resultado);
 }
@@ -157,9 +170,11 @@ export const getLocations = async (_req: Request, res: Response) => {
 };
 
 export const create = async (req: RequestConPersona, res: Response) => {
-    if (!isTorneoInput(req.body)) {
+    const formatoSets = parseFormatoSets(req.body?.formato_sets);
+
+    if (!isTorneoInput(req.body) || formatoSets === null) {
         res.status(400).json({
-            error: 'Datos inválidos: nombre, ubicación, cantidad de jugadores, monto del premio, fecha de inicio y fecha de fin son obligatorios'
+            error: 'Datos inválidos: revisá los datos del torneo y elegí un formato de 3 o 5 sets'
         });
         return;
     }
@@ -169,14 +184,14 @@ export const create = async (req: RequestConPersona, res: Response) => {
         return;
     }
 
-    const datos = {
+    const datos: TorneoCreateInput = {
         ...req.body,
         jugadores: Number(req.body.jugadores),
+        formato_sets: formatoSets,
         id_creador: req.persona.id
     };
 
     const nuevo = await torneoModel.create(datos);
-
     res.status(201).json(nuevo);
 };
 
@@ -243,6 +258,13 @@ export const update = async (req: Request<IdParams>, res: Response) => {
     if (resultado === 'CAPACIDAD_BLOQUEADA') {
         res.status(409).json({
             error: 'No se puede cambiar el cupo porque el torneo ya tiene inscriptos'
+        });
+        return;
+    }
+
+    if (resultado === 'CATEGORIA_BLOQUEADA') {
+        res.status(409).json({
+            error: 'No se puede cambiar la categoría si el torneo ya tiene inscriptos o está en curso'
         });
         return;
     }

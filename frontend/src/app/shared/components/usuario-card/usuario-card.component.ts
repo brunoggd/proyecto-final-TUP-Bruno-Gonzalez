@@ -1,5 +1,8 @@
 import { Component, inject, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { PersonaService } from '../../../core/services/persona.service';
+import { PerfilPersona } from '../../../core/interfaces/persona.interface';
 
 @Component({
   selector: 'app-usuario-card',
@@ -8,10 +11,93 @@ import { AuthService } from '../../../core/services/auth.service';
 })
 export class UsuarioCardComponent implements OnInit {
   authService = inject(AuthService);
+  private router = inject(Router);
+  private personaService = inject(PersonaService);
 
   rol_title: string = '';
+  menuAbierto = false;
+  modalPerfilAbierto = false;
+  cargandoPerfil = false;
+  guardandoPerfil = false;
+  errorPerfil = '';
+  nombre = '';
+  apellido = '';
+  fechaNacimiento = '';
+  readonly fechaMaxima = new Date().toISOString().slice(0, 10);
 
   ngOnInit(): void {
     this.rol_title = 'rol-' + this.authService.rol + '-title';
+  }
+
+  toggleMenu(): void {
+    this.menuAbierto = !this.menuAbierto;
+  }
+
+  cerrarSesion(): void {
+    this.menuAbierto = false;
+    this.authService.logout();
+    this.router.navigate(['/login']);
+  }
+
+  abrirPerfil(): void {
+    this.menuAbierto = false;
+    this.modalPerfilAbierto = true;
+    this.cargandoPerfil = true;
+    this.errorPerfil = '';
+
+    this.personaService.getMiPerfil().subscribe({
+      next: (perfil) => {
+        this.cargarDatosPerfil(perfil);
+        this.cargandoPerfil = false;
+      },
+      error: (error) => {
+        this.errorPerfil = error.error?.error ?? 'No se pudieron cargar tus datos.';
+        this.cargandoPerfil = false;
+      }
+    });
+  }
+
+  cerrarPerfil(): void {
+    if (!this.guardandoPerfil) this.modalPerfilAbierto = false;
+  }
+
+  get edad(): number | null {
+    if (!this.fechaNacimiento) return null;
+    const [year, month, day] = this.fechaNacimiento.split('-').map(Number);
+    if (!year || !month || !day) return null;
+
+    const hoy = new Date();
+    let edad = hoy.getFullYear() - year;
+    if (hoy.getMonth() + 1 < month || (hoy.getMonth() + 1 === month && hoy.getDate() < day)) edad--;
+    return edad >= 0 ? edad : null;
+  }
+
+  guardarPerfil(): void {
+    if (!this.nombre.trim() || !this.apellido.trim() || !this.fechaNacimiento || this.guardandoPerfil) return;
+
+    this.guardandoPerfil = true;
+    this.errorPerfil = '';
+    this.personaService.updateMiPerfil({
+      nombre: this.nombre.trim(),
+      apellido: this.apellido.trim(),
+      fecha_nacimiento: this.fechaNacimiento
+    }).subscribe({
+      next: (perfil) => {
+        this.cargarDatosPerfil(perfil);
+        this.authService.actualizarNombre(perfil.nombre);
+        this.guardandoPerfil = false;
+        this.modalPerfilAbierto = false;
+      },
+      error: (error) => {
+        this.errorPerfil = error.error?.error ?? 'No se pudieron guardar los cambios.';
+        this.guardandoPerfil = false;
+      }
+    });
+  }
+
+  private cargarDatosPerfil(perfil: PerfilPersona): void {
+    this.nombre = perfil.nombre;
+    this.apellido = perfil.apellido;
+    this.fechaNacimiento = perfil.fecha_nacimiento;
   }
 }

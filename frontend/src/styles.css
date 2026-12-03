@@ -19,7 +19,7 @@ html {
     padding: 10px;
     color: rgba(255, 255, 255, 0.698);
     margin-top: 15px;
-    transition: all 0.25s;
+    transition: transform .18s ease, background-color .18s ease;
 }
 
 .a-1:hover {
@@ -34,7 +34,7 @@ html {
     border-radius: 10px;
     padding: 10px;
     color: #4f693a;
-    transition: all 0.25s;
+    transition: transform .18s ease;
 }
 
 .login-button {
@@ -43,7 +43,7 @@ html {
     border-radius: 10px;
     padding: 10px;
     color: #c3ff8e;
-    transition: all 0.25s;
+    transition: transform .18s ease;
 }
 
 .register-button:hover, .login-button:hover {
@@ -91,16 +91,6 @@ html {
     }
 }
 
-@keyframes appear {
-    from {
-        transform: scale(0);
-    }
-
-    to {
-        transform: scale(1);
-    }
-}
-
 @keyframes change-1 {
     25% {
         transform: scale(1);
@@ -115,16 +105,12 @@ html {
     }
 }
 
-@keyframes yellow-glow {
-    25% {
-        box-shadow: 0 0 0 0 yellow;
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
     }
 
-    50% {
-        box-shadow: 0 0 5px 0 yellow;
-    }
-
-    75% {
-        box-shadow: 0 0 0 0 yellow;
+    to {
+        transform: rotate(360deg);
     }
 }

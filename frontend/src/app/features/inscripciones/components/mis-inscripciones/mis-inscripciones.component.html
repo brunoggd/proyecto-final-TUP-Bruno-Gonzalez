@@ -1,0 +1,101 @@
+<aside class="mis-inscripciones" aria-labelledby="mis-inscripciones-title">
+    <header class="mis-inscripciones__header">
+        <div>
+            <p class="mis-inscripciones__eyebrow">Tu actividad</p>
+            <h2 id="mis-inscripciones-title">Mis inscripciones</h2>
+        </div>
+        <span class="mis-inscripciones__count" [attr.aria-label]="total + ' inscripciones'">{{ total }}</span>
+    </header>
+
+    <div class="mis-inscripciones__divider" aria-hidden="true"></div>
+
+    <app-advice
+        *ngIf="mensajeExito"
+        [type]="'success'"
+        [message]="mensajeExito"
+        [showRetry]="false"
+        [dismissible]="true"
+        (dismiss)="limpiarAviso()">
+    </app-advice>
+
+    <app-advice
+        *ngIf="errorAccion"
+        [message]="errorAccion"
+        [showRetry]="false"
+        [dismissible]="true"
+        (dismiss)="limpiarAviso()">
+    </app-advice>
+
+    <app-advice
+        *ngIf="errorCarga"
+        [message]="errorCarga"
+        retryLabel="Reintentar carga"
+        (retry)="cargar()">
+    </app-advice>
+
+    <div class="mis-inscripciones__loading" *ngIf="loading" aria-live="polite">
+        <span class="mis-inscripciones__spinner" aria-hidden="true"></span>
+        <span>Cargando tus inscripciones…</span>
+    </div>
+
+    <p class="mis-inscripciones__empty" *ngIf="!loading && !errorCarga && inscripciones.length === 0">
+        Todavía no tenés inscripciones. Anotate a un torneo abierto y aparecerá acá.
+    </p>
+
+    <ul class="mis-inscripciones__list" *ngIf="!loading && !errorCarga && inscripciones.length > 0">
+        <li class="inscripcion-item" *ngFor="let inscripcion of inscripciones">
+            <div class="inscripcion-item__heading">
+                <h3>{{ inscripcion.nombre }}</h3>
+                <span
+                    class="inscripcion-item__status"
+                    [ngClass]="'inscripcion-item__status--' + inscripcion.estado">
+                    <span class="inscripcion-item__status-dot" aria-hidden="true"></span>
+                    {{ etiquetaEstado(inscripcion.estado) }}
+                </span>
+            </div>
+
+            <dl class="inscripcion-item__details">
+                <div>
+                    <dt>Sede</dt>
+                    <dd>{{ inscripcion.ubicacion }}</dd>
+                </div>
+                <div>
+                    <dt>Fechas</dt>
+                    <dd>
+                        {{ inscripcion.fechaInicio | date: 'dd/MM/yyyy':'UTC' }}
+                        <span *ngIf="inscripcion.fechaFin !== inscripcion.fechaInicio">
+                            – {{ inscripcion.fechaFin | date: 'dd/MM/yyyy':'UTC' }}
+                        </span>
+                    </dd>
+                </div>
+                <div class="inscripcion-item__capacity">
+                    <dt>Cupo ocupado</dt>
+                    <dd>{{ inscripcion.inscriptosActuales }} de {{ inscripcion.jugadores }}</dd>
+                    <div class="inscripcion-item__progress" aria-hidden="true">
+                        <span [style.width.%]="ocupacion(inscripcion)"></span>
+                    </div>
+                </div>
+                <div class="inscripcion-item__prize" *ngIf="inscripcion.montoPremio > 0">
+                    <dt>Premio del torneo</dt>
+                    <dd>${{ inscripcion.montoPremio }}</dd>
+                </div>
+            </dl>
+
+            <button
+                class="inscripcion-item__cancel"
+                type="button"
+                *ngIf="inscripcion.estado === 'inscripcion_abierta'"
+                [disabled]="cancelandoId !== null"
+                (click)="cancelar(inscripcion)">
+                {{ cancelandoId === inscripcion.id_inscripcion ? 'Cancelando…' : 'Cancelar inscripción' }}
+            </button>
+        </li>
+    </ul>
+
+    <app-pagination
+        *ngIf="!loading && totalPages > 1"
+        [currentPage]="currentPage"
+        [totalPages]="totalPages"
+        (pageChange)="cambiarPagina($event)">
+    </app-pagination>
+</aside>

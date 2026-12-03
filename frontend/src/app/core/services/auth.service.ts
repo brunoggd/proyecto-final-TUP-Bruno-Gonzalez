@@ -32,7 +32,9 @@ export class AuthService {
   }
 
   get nombre(): string | null {
-    return this.payload?.nombre ?? null;
+    const id = this.usuarioId;
+    const nombreActualizado = id === null ? null : sessionStorage.getItem(`nombrePerfil_${id}`);
+    return nombreActualizado ?? this.payload?.nombre ?? null;
   }
 
   get rol(): string | null {
@@ -56,7 +58,14 @@ export class AuthService {
     return this.rol === 'espectador';
   }
 
+  actualizarNombre(nombre: string): void {
+    const id = this.usuarioId;
+    if (id !== null) sessionStorage.setItem(`nombrePerfil_${id}`, nombre);
+  }
+
   logout(): void {
+    const id = this.usuarioId;
     sessionStorage.removeItem('token');
+    if (id !== null) sessionStorage.removeItem(`nombrePerfil_${id}`);
   }
 }

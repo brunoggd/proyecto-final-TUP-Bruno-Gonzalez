@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Concepto · Torneos de tenis</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #18332b;
+      --muted: #718078;
+      --green: #1d624b;
+      --green-dark: #164a3a;
+      --lime: #d8ef8b;
+      --paper: #f4f6f1;
+      --line: #e5e9e1;
+      --white: #fff;
+      --shadow: 0 18px 50px rgba(20, 47, 37, .10);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button { font: inherit; }
+    .page { max-width: 1160px; margin: 0 auto; padding: 48px 28px 72px; }
+    .eyebrow { color: var(--green); font-size: .75rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .page-header { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 30px; }
+    h1 { margin: 8px 0 8px; font-size: clamp(2rem, 4vw, 3.1rem); letter-spacing: -.055em; line-height: 1.02; }
+    .intro { max-width: 540px; margin: 0; color: var(--muted); line-height: 1.6; }
+    .season-pill { flex: 0 0 auto; border: 1px solid #dce4d8; border-radius: 999px; padding: 10px 14px; color: var(--green); background: #fbfcf9; font-size: .85rem; font-weight: 700; }
+
+    .tournament-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .tournament-card {
+      position: relative; display: flex; min-height: 292px; flex-direction: column; overflow: hidden;
+      padding: 22px; border: 1px solid var(--line); border-radius: 22px; background: var(--white);
+      box-shadow: 0 6px 20px rgba(20, 47, 37, .035); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .tournament-card:hover { transform: translateY(-4px); border-color: #cbd9cc; box-shadow: var(--shadow); }
+    .card-top { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+    .category { color: var(--muted); font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .status { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 7px 10px; background: #edf6e6; color: #397044; font-size: .72rem; font-weight: 800; white-space: nowrap; }
+    .status::before { width: 7px; height: 7px; border-radius: 50%; background: currentColor; content: ""; }
+    .status--progress { background: #fff4dd; color: #946519; }
+    .status--done { background: #edf1ef; color: #59675f; }
+    .card-title { margin: 20px 0 7px; font-size: 1.35rem; letter-spacing: -.035em; }
+    .venue { margin: 0; color: var(--muted); font-size: .9rem; }
+    .card-meta { display: flex; gap: 18px; margin-top: 22px; color: #55655d; font-size: .83rem; }
+    .meta-item { display: flex; align-items: center; gap: 7px; }
+    .meta-item svg { width: 16px; height: 16px; color: var(--green); }
+    .card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 22px; }
+    .champion { min-width: 0; color: var(--muted); font-size: .8rem; }
+    .champion strong { display: block; overflow: hidden; margin-top: 3px; color: var(--ink); font-size: .9rem; text-overflow: ellipsis; white-space: nowrap; }
+    .open-button { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 11px 15px; background: var(--green); color: white; font-weight: 750; cursor: pointer; transition: background .2s ease, transform .2s ease; }
+    .open-button:hover { transform: translateX(2px); background: var(--green-dark); }
+    .open-button svg { width: 15px; height: 15px; }
+
+    .overlay { position: fixed; z-index: 10; inset: 0; display: grid; place-items: center; padding: 22px; background: rgba(12, 28, 22, .58); backdrop-filter: blur(5px); }
+    .overlay[hidden] { display: none; }
+    .modal { width: min(900px, 100%); max-height: min(88vh, 900px); overflow: auto; border: 1px solid rgba(255,255,255,.6); border-radius: 26px; background: #fbfcfa; box-shadow: 0 30px 100px rgba(0,0,0,.25); animation: appear .18s ease-out; }
+    @keyframes appear { from { opacity: 0; transform: translateY(10px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .modal-header { position: sticky; z-index: 1; top: 0; display: flex; justify-content: space-between; gap: 20px; padding: 26px 28px 22px; border-bottom: 1px solid var(--line); background: rgba(251,252,250,.96); backdrop-filter: blur(10px); }
+    .modal-kicker { margin: 0 0 7px; color: var(--green); font-size: .73rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .modal-title { margin: 0; font-size: clamp(1.5rem, 4vw, 2rem); letter-spacing: -.045em; }
+    .modal-subtitle { margin: 8px 0 0; color: var(--muted); font-size: .9rem; }
+    .close-button { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: white; color: var(--ink); cursor: pointer; }
+    .close-button:hover { background: #edf2ec; }
+    .close-button svg { width: 18px; height: 18px; }
+    .modal-body { padding: 24px 28px 30px; }
+    .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 26px; }
+    .summary-item { padding: 15px 16px; border: 1px solid var(--line); border-radius: 15px; background: white; }
+    .summary-label { color: var(--muted); font-size: .75rem; }
+    .summary-value { display: block; margin-top: 6px; font-weight: 800; }
+    .round { margin-top: 25px; }
+    .round-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .round-heading h3 { margin: 0; font-size: 1rem; letter-spacing: -.02em; }
+    .round-heading span { height: 1px; flex: 1; background: var(--line); }
+    .match-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .match { padding: 15px 16px; border: 1px solid var(--line); border-radius: 16px; background: white; }
+    .match-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 12px; color: var(--muted); font-size: .72rem; }
+    .match-state { color: #68746d; font-weight: 750; }
+    .player-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 6px 0; color: #59675f; font-size: .88rem; }
+    .player-row + .player-row { border-top: 1px solid #f0f2ee; }
+    .player-row.winner { color: var(--green-dark); font-weight: 800; }
+    .score { display: flex; gap: 8px; color: #66756c; font-variant-numeric: tabular-nums; }
+    .winner .score { color: var(--green); }
+    .winner-mark { display: inline-flex; align-items: center; gap: 5px; color: #9b7625; font-size: .73rem; font-weight: 800; }
+    .winner-mark svg { width: 13px; height: 13px; }
+    .final-banner { display: flex; align-items: center; gap: 14px; margin-top: 28px; padding: 18px 20px; border: 1px solid #d7e5b8; border-radius: 17px; background: linear-gradient(110deg, #f2f8e4, #fbfcf4); }
+    .trophy { display: grid; width: 42px; height: 42px; flex: 0 0 auto; place-items: center; border-radius: 14px; background: var(--lime); color: #42642d; }
+    .trophy svg { width: 21px; height: 21px; }
+    .final-label { color: #667652; font-size: .75rem; font-weight: 750; text-transform: uppercase; letter-spacing: .08em; }
+    .final-name { margin-top: 4px; font-weight: 850; letter-spacing: -.02em; }
+    .empty-note { padding: 28px; color: var(--muted); text-align: center; }
+    .page-foot { margin-top: 18px; color: #869189; font-size: .78rem; text-align: right; }
+
+    @media (max-width: 850px) {
+      .tournament-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .page-header { align-items: start; flex-direction: column; }
+    }
+    @media (max-width: 600px) {
+      .page { padding: 30px 16px 48px; }
+      .tournament-grid { grid-template-columns: 1fr; }
+      .tournament-card { min-height: 260px; }
+      .overlay { padding: 10px; }
+      .modal { max-height: 94vh; border-radius: 20px; }
+      .modal-header { padding: 20px 18px 17px; }
+      .modal-body { padding: 19px 18px 24px; }
+      .summary { grid-template-columns: 1fr; gap: 8px; }
+      .summary-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; }
+      .summary-value { margin-top: 0; text-align: right; }
+      .match-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="page-header">
+      <div>
+        <div class="eyebrow">Circuito regional · Temporada 2026</div>
+        <h1>Torneos</h1>
+        <p class="intro">Consultá los cuadros, los resultados y quién se quedó con cada encuentro. Seleccioná un torneo para ver su recorrido.</p>
+      </div>
+      <div class="season-pill">● 3 torneos destacados</div>
+    </header>
+
+    <section class="tournament-grid" id="tournamentGrid" aria-label="Torneos disponibles"></section>
+    <p class="page-foot">Concepto de interfaz · Información ficticia</p>
+  </main>
+
+  <div class="overlay" id="overlay" hidden>
+    <section class="modal" id="tournamentModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalSubtitle" tabindex="-1">
+      <header class="modal-header">
+        <div>
+          <p class="modal-kicker" id="modalKicker"></p>
+          <h2 class="modal-title" id="modalTitle"></h2>
+          <p class="modal-subtitle" id="modalSubtitle"></p>
+        </div>
+        <button class="close-button" id="closeModal" type="button" aria-label="Cerrar detalle del torneo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
+        </button>
+      </header>
+      <div class="modal-body" id="modalContent"></div>
+    </section>
+  </div>
+
+  <script>
+    const tournaments = [
+      {
+        id: 'copa-primavera', name: 'Copa Primavera', category: 'Primera · Singles', location: 'Club Social Hughes', dates: '12–19 oct 2026', status: 'Finalizado', statusClass: 'status--done', players: 16,
+        champion: 'Lucía Fernández', rounds: [
+          { name: 'Octavos de final', matches: [
+            match('M. Sosa', 'L. Fernández', [['3', '6'], ['4', '6']], 1, 'Finalizado'),
+            match('A. Peralta', 'C. Benítez', [['6', '2'], ['6', '4']], 0, 'Finalizado'),
+            match('J. Acosta', 'V. Ríos', [['6', '7'], ['6', '3'], ['4', '6']], 1, 'Finalizado'),
+            match('P. Gómez', 'N. Duarte', [['6', '3'], ['6', '1']], 0, 'Finalizado')
+          ]},
+          { name: 'Cuartos de final', matches: [
+            match('L. Fernández', 'C. Benítez', [['6', '4'], ['6', '2']], 0, 'Finalizado'),
+            match('V. Ríos', 'P. Gómez', [['6', '3'], ['3', '6'], ['6', '4']], 0, 'Finalizado')
+          ]},
+          { name: 'Semifinal', matches: [
+            match('L. Fernández', 'V. Ríos', [['6', '2'], ['7', '5']], 0, 'Finalizado')
+          ]},
+          { name: 'Final', matches: [
+            match('L. Fernández', 'C. Benítez', [['6', '4'], ['6', '3']], 0, 'Finalizado', '19 oct · 16:00')
+          ]}
+        ]
+      },
+      {
+        id: 'open-litoral', name: 'Open del Litoral', category: 'Segunda · Singles', location: 'Centro Deportivo Rosario', dates: '21–28 nov 2026', status: 'En curso', statusClass: 'status--progress', players: 32,
+        champion: null, rounds: [
+          { name: 'Primera ronda', matches: [
+            match('T. Molina', 'F. Aguirre', [['6', '2'], ['6', '4']], 0, 'Finalizado'),
+            match('R. Castro', 'D. Paredes', [['4', '6'], ['6', '3'], ['6', '4']], 0, 'Finalizado'),
+            match('M. Roldán', 'S. Ibarra', [['6', '7'], ['6', '4'], ['—', '—']], null, 'En juego'),
+            match('E. Navarro', 'G. Vázquez', [['—', '—'], ['—', '—']], null, 'Próximo', '22 nov · 14:00')
+          ]},
+          { name: 'Segunda ronda', matches: [
+            match('T. Molina', 'R. Castro', [['—', '—'], ['—', '—']], null, 'Próximo'),
+            match('Por definir', 'Por definir', [['—', '—'], ['—', '—']], null, 'Pendiente')
+          ]}
+        ]
+      },
+      {
+        id: 'copa-rio', name: 'Copa del Río', category: 'Tercera · Singles', location: 'Polideportivo El Molino', dates: '5–12 dic 2026', status: 'Inscripción abierta', statusClass: '', players: 16,
+        champion: null, rounds: []
+      }
+    ];
+
+    function match(player1, player2, scores, winner, state, time = '—') {
+      return { player1, player2, scores, winner, state, time };
+    }
+
+    const grid = document.getElementById('tournamentGrid');
+    const overlay = document.getElementById('overlay');
+    const modal = document.getElementById('tournamentModal');
+    const closeButton = document.getElementById('closeModal');
+    let previouslyFocused = null;
+
+    const icons = {
+      calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16"/></svg>',
+      players: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.8M17 14a5 5 0 0 1 3.5 4.8"/></svg>',
+      arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>',
+      trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 13v5m-4 2h8m-7-2h6"/></svg>'
+    };
+
+    function renderCards() {
+      grid.innerHTML = tournaments.map(tournament => `
+        <article class="tournament-card">
+          <div class="card-top">
+            <span class="category">${tournament.category}</span>
+            <span class="status ${tournament.statusClass}">${tournament.status}</span>
+          </div>
+          <h2 class="card-title">${tournament.name}</h2>
+          <p class="venue">${tournament.location}</p>
+          <div class="card-meta">
+            <span class="meta-item">${icons.calendar}${tournament.dates}</span>
+            <span class="meta-item">${icons.players}${tournament.players} jugadores</span>
+          </div>
+          <div class="card-bottom">
+            <div class="champion">${tournament.champion ? `Campeón<strong>${tournament.champion}</strong>` : 'Cuadro y resultados<strong>Ver recorrido del torneo</strong>'}</div>
+            <button class="open-button" type="button" data-tournament="${tournament.id}" aria-label="Ver ${tournament.name}">Ver torneo ${icons.arrow}</button>
+          </div>
+        </article>
+      `).join('');
+
+      grid.querySelectorAll('[data-tournament]').forEach(button => {
+        button.addEventListener('click', () => openTournament(button.dataset.tournament));
+      });
+    }
+
+    function renderMatch(game) {
+      const player = (name, playerIndex, winner) => `
+        <div class="player-row ${winner ? 'winner' : ''}">
+          <span>${name}${winner ? `<span class="winner-mark"> ${icons.trophy} Ganador</span>` : ''}</span>
+          <span class="score">${game.scores.map(set => `<span>${set[playerIndex]}</span>`).join('')}</span>
+        </div>`;
+
+      return `
+        <article class="match">
+          <div class="match-top"><span>${game.time}</span><span class="match-state">${game.state}</span></div>
+          ${player(game.player1, 0, game.winner === 0)}
+          ${player(game.player2, 1, game.winner === 1)}
+        </article>`;
+    }
+
+    function openTournament(id) {
+      const tournament = tournaments.find(item => item.id === id);
+      if (!tournament) return;
+
+      previouslyFocused = document.activeElement;
+      document.getElementById('modalKicker').textContent = `${tournament.category} · ${tournament.status}`;
+      document.getElementById('modalTitle').textContent = tournament.name;
+      document.getElementById('modalSubtitle').textContent = `${tournament.location} · ${tournament.dates}`;
+
+      const roundsMarkup = tournament.rounds.length
+        ? tournament.rounds.map(round => `
+          <section class="round">
+            <div class="round-heading"><h3>${round.name}</h3><span></span></div>
+            <div class="match-grid">${round.matches.map(renderMatch).join('')}</div>
+          </section>`).join('')
+        : '<div class="empty-note">El cuadro todavía no está disponible. Las inscripciones siguen abiertas.</div>';
+
+      const championMarkup = tournament.champion ? `
+        <div class="final-banner">
+          <div class="trophy">${icons.trophy}</div>
+          <div><div class="final-label">Campeón del torneo</div><div class="final-name">${tournament.champion}</div></div>
+        </div>` : '';
+
+      document.getElementById('modalContent').innerHTML = `
+        <div class="summary">
+          <div class="summary-item"><span class="summary-label">Estado</span><strong class="summary-value">${tournament.status}</strong></div>
+          <div class="summary-item"><span class="summary-label">Participantes</span><strong class="summary-value">${tournament.players} jugadores</strong></div>
+          <div class="summary-item"><span class="summary-label">Sede</span><strong class="summary-value">${tournament.location}</strong></div>
+        </div>
+        ${roundsMarkup}
+        ${championMarkup}`;
+
+      overlay.hidden = false;
+      document.body.style.overflow = 'hidden';
+      closeButton.focus();
+    }
+
+    function closeTournament() {
+      overlay.hidden = true;
+      document.body.style.overflow = '';
+      previouslyFocused?.focus();
+    }
+
+    closeButton.addEventListener('click', closeTournament);
+    overlay.addEventListener('click', event => {
+      if (event.target === overlay) closeTournament();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !overlay.hidden) closeTournament();
+    });
+
+    renderCards();
+  </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<section
+    class="advice"
+    [ngClass]="'advice--' + type"
+    [attr.role]="type === 'error' ? 'alert' : 'status'"
+    [attr.aria-live]="type === 'error' ? 'assertive' : 'polite'">
+    <span class="advice__icon" aria-hidden="true">{{ type === 'error' ? '!' : type === 'success' ? '✓' : 'i' }}</span>
+    <div class="advice__content">
+        <p class="advice__eyebrow">{{ type === 'error' ? 'No se pudo completar' : type === 'success' ? 'Listo' : 'Información' }}</p>
+        <p class="advice__message">{{ message }}</p>
+    </div>
+    <button class="advice__retry" type="button" *ngIf="showRetry" (click)="retry.emit()">
+        <span aria-hidden="true">↻</span>
+        {{ retryLabel }}
+    </button>
+    <button class="advice__dismiss" type="button" *ngIf="dismissible" aria-label="Cerrar aviso" (click)="dismiss.emit()">×</button>
+</section>

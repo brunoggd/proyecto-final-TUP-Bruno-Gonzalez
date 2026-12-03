@@ -1,0 +1,89 @@
+<form class="categoria-form" [formGroup]="categoriaForm" (ngSubmit)="crearCategoria()" novalidate>
+    <header class="categoria-form__header">
+        <div>
+            <p class="categoria-form__eyebrow">Nueva categoría</p>
+            <h2 id="categoria-form-title">Definí el nivel y sus puntos</h2>
+            <p class="categoria-form__description">Establecé quién puede inscribirse y qué puntaje entrega cada torneo.</p>
+        </div>
+    </header>
+
+    <div class="categoria-form__body">
+        <div class="categoria-form__field categoria-form__field--full">
+            <label for="categoria-nombre">Nombre de la categoría</label>
+            <input id="categoria-nombre" class="categoria-form__control" type="text" formControlName="nombre"
+                maxlength="25" placeholder="Ej.: Intermedia" [attr.aria-invalid]="f.nombre.touched && f.nombre.invalid">
+            <span class="categoria-form__error" *ngIf="f.nombre.touched && f.nombre.errors?.['required']">El nombre es obligatorio.</span>
+            <span class="categoria-form__error" *ngIf="f.nombre.touched && f.nombre.errors?.['minlength']">Usá al menos 2 caracteres.</span>
+            <span class="categoria-form__error" *ngIf="f.nombre.touched && f.nombre.errors?.['maxlength']">El nombre no puede superar los 25 caracteres.</span>
+        </div>
+
+        <section class="categoria-form__section categoria-form__section--full" aria-labelledby="categoria-rango-title">
+            <div class="categoria-form__section-heading">
+                <div>
+                    <h3 id="categoria-rango-title">Requisitos para inscribirse</h3>
+                    <p>El jugador debe estar dentro de este rango de puntos.</p>
+                </div>
+                <span class="categoria-form__section-icon" aria-hidden="true">01</span>
+            </div>
+
+            <div class="categoria-form__grid">
+                <div class="categoria-form__field">
+                    <label for="categoria-minimo">Puntos mínimos</label>
+                    <input id="categoria-minimo" class="categoria-form__control" type="number" min="0" step="1" formControlName="puntos_minimos">
+                    <span class="categoria-form__hint">Puntaje mínimo para participar.</span>
+                    <span class="categoria-form__error" *ngIf="f.puntos_minimos.touched && (f.puntos_minimos.errors?.['min'] || f.puntos_minimos.errors?.['enteroNoNegativo'])">Ingresá un entero igual o mayor a cero.</span>
+                </div>
+
+                <div class="categoria-form__field">
+                    <label for="categoria-maximo">Puntos máximos <span>(opcional)</span></label>
+                    <input id="categoria-maximo" class="categoria-form__control" type="number" min="0" step="1" formControlName="puntos_maximos" placeholder="Sin límite">
+                    <span class="categoria-form__hint">Dejalo vacío si no hay límite superior.</span>
+                    <span class="categoria-form__error" *ngIf="f.puntos_maximos.touched && (f.puntos_maximos.errors?.['min'] || f.puntos_maximos.errors?.['enteroNoNegativo'])">Ingresá un entero igual o mayor a cero.</span>
+                    <span class="categoria-form__error" *ngIf="categoriaForm.touched && categoriaForm.errors?.['rangoPuntosInvalido']">El máximo debe ser igual o mayor al mínimo.</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="categoria-form__section categoria-form__section--full" aria-labelledby="categoria-premios-title">
+            <div class="categoria-form__section-heading">
+                <div>
+                    <h3 id="categoria-premios-title">Puntos que entrega el torneo</h3>
+                    <p>Se suman los puntos por cada victoria y un solo bono por el mejor resultado.</p>
+                </div>
+                <span class="categoria-form__section-icon" aria-hidden="true">02</span>
+            </div>
+
+            <div class="categoria-form__grid categoria-form__grid--awards">
+                <div class="categoria-form__field">
+                    <label for="puntos-victoria">Por victoria</label>
+                    <input id="puntos-victoria" class="categoria-form__control" type="number" min="0" step="1" formControlName="puntos_por_victoria">
+                    <span class="categoria-form__error" *ngIf="f.puntos_por_victoria.touched && f.puntos_por_victoria.invalid">Ingresá un entero igual o mayor a cero.</span>
+                </div>
+                <div class="categoria-form__field">
+                    <label for="bono-semifinalista">Bono semifinalista</label>
+                    <input id="bono-semifinalista" class="categoria-form__control" type="number" min="0" step="1" formControlName="bono_semifinalista">
+                    <span class="categoria-form__error" *ngIf="f.bono_semifinalista.touched && f.bono_semifinalista.invalid">Ingresá un entero igual o mayor a cero.</span>
+                </div>
+                <div class="categoria-form__field">
+                    <label for="bono-finalista">Bono finalista</label>
+                    <input id="bono-finalista" class="categoria-form__control" type="number" min="0" step="1" formControlName="bono_finalista">
+                    <span class="categoria-form__error" *ngIf="f.bono_finalista.touched && f.bono_finalista.invalid">Ingresá un entero igual o mayor a cero.</span>
+                </div>
+                <div class="categoria-form__field">
+                    <label for="bono-campeon">Bono campeón</label>
+                    <input id="bono-campeon" class="categoria-form__control" type="number" min="0" step="1" formControlName="bono_campeon">
+                    <span class="categoria-form__error" *ngIf="f.bono_campeon.touched && f.bono_campeon.invalid">Ingresá un entero igual o mayor a cero.</span>
+                </div>
+            </div>
+        </section>
+
+        <p class="categoria-form__server-error" *ngIf="errorCreacion" role="alert">{{ errorCreacion }}</p>
+    </div>
+
+    <footer class="categoria-form__footer">
+        <button class="categoria-form__button categoria-form__button--quiet" type="button" (click)="cancelarAlta()" [disabled]="guardando">Cancelar</button>
+        <button class="categoria-form__button categoria-form__button--primary" type="submit" [disabled]="guardando || categoriaForm.invalid">
+            {{ guardando ? 'Creando…' : 'Crear categoría' }}
+        </button>
+    </footer>
+</form>

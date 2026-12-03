@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06180b">
+  <title>Concepto · Alta de torneo</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #06180b;
+      --panel: rgba(13, 43, 21, .88);
+      --panel-soft: rgba(27, 77, 37, .48);
+      --line: rgba(196, 238, 180, .18);
+      --text: #f4f8ef;
+      --muted: #a9bea4;
+      --green: #9be27d;
+      --green-strong: #55b94d;
+      --gold: #f2dd83;
+      --danger: #ff9b8f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      height: 100vh;
+      height: 100svh;
+      margin: 0;
+      padding: 16px 18px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 10% 5%, rgba(49, 125, 53, .28), transparent 38%),
+        radial-gradient(ellipse at 92% 92%, rgba(31, 94, 48, .24), transparent 36%),
+        linear-gradient(145deg, #041208, #0a2110 54%, #06150a);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, input, select { font: inherit; }
+
+    .wizard {
+      width: min(100%, 860px);
+      height: min(920px, calc(100svh - 32px));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(18, 57, 28, .94), rgba(7, 27, 13, .97));
+      box-shadow: 0 28px 80px rgba(0, 0, 0, .38), inset 0 1px rgba(255, 255, 255, .1);
+    }
+
+    .wizard__top {
+      flex: 0 0 auto;
+      padding: 30px clamp(22px, 5vw, 48px) 22px;
+      border-bottom: 1px solid rgba(196, 238, 180, .12);
+      background: linear-gradient(115deg, rgba(55, 126, 59, .24), transparent 72%);
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--green);
+      font-size: .76rem;
+      font-weight: 750;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    h1 { margin: 0; font-size: clamp(1.55rem, 4vw, 2.15rem); letter-spacing: -.035em; }
+    .wizard__intro { margin: 9px 0 0; color: var(--muted); line-height: 1.5; }
+
+    .progress {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 28px;
+    }
+
+    .progress__step { display: grid; gap: 9px; color: #789179; }
+    .progress__row { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .progress__number {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      flex: 0 0 30px;
+      place-items: center;
+      border: 1px solid rgba(196, 238, 180, .25);
+      border-radius: 50%;
+      background: rgba(0, 0, 0, .14);
+      color: #a7bca2;
+      font-size: .82rem;
+      font-weight: 700;
+      transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+    }
+    .progress__label { overflow: hidden; font-size: .78rem; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .progress__line { height: 3px; border-radius: 99px; background: rgba(196, 238, 180, .12); }
+    .progress__step.is-active, .progress__step.is-done { color: #dcebd6; }
+    .progress__step.is-active .progress__number,
+    .progress__step.is-done .progress__number { border-color: rgba(155, 226, 125, .8); background: rgba(85, 185, 77, .2); color: var(--green); }
+    .progress__step.is-done .progress__number { background: var(--green-strong); color: #071609; }
+    .progress__step.is-done .progress__line { background: rgba(155, 226, 125, .6); }
+
+    form { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+    .wizard__content { flex: 1 1 auto; min-height: 0; padding: clamp(24px, 5vw, 48px); }
+    .step { display: none; animation: enter .2s ease-out; }
+    .step.is-active { display: block; }
+    .step[data-step="1"].is-active,
+    .step[data-step="3"].is-active {
+      height: 100%;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: 10px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(155, 226, 125, .42) transparent;
+    }
+    .step[data-step="1"].is-active::-webkit-scrollbar,
+    .step[data-step="3"].is-active::-webkit-scrollbar { width: 8px; }
+    .step[data-step="1"].is-active::-webkit-scrollbar-thumb,
+    .step[data-step="3"].is-active::-webkit-scrollbar-thumb {
+      border: 2px solid transparent;
+      border-radius: 999px;
+      background: rgba(155, 226, 125, .42);
+      background-clip: padding-box;
+    }
+    @keyframes enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .step__heading { margin: 0; font-size: 1.35rem; letter-spacing: -.02em; }
+    .step__description { margin: 7px 0 26px; color: var(--muted); line-height: 1.5; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .field { display: grid; align-content: start; gap: 9px; }
+    .field--full { grid-column: 1 / -1; }
+    .field label { color: #e0edda; font-size: .88rem; font-weight: 650; }
+    .field__hint { color: var(--muted); font-size: .78rem; line-height: 1.4; }
+    .control {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      border: 1px solid rgba(196, 238, 180, .24);
+      border-radius: 13px;
+      outline: none;
+      background: rgba(2, 18, 8, .52);
+      color: var(--text);
+      transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+    }
+    .control::placeholder { color: #81947d; }
+    .control:focus { border-color: rgba(155, 226, 125, .8); background: rgba(2, 18, 8, .72); box-shadow: 0 0 0 3px rgba(85, 185, 77, .15); }
+    .control option { background: #102d17; }
+    .control[aria-invalid="true"] { border-color: var(--danger); }
+    .error { min-height: 1em; color: var(--danger); font-size: .78rem; }
+
+    .choice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .choice { position: relative; }
+    .choice input { position: absolute; opacity: 0; pointer-events: none; }
+    .choice label {
+      display: grid;
+      min-height: 100px;
+      place-items: center;
+      align-content: center;
+      gap: 5px;
+      border: 1px solid rgba(196, 238, 180, .22);
+      border-radius: 16px;
+      background: rgba(2, 18, 8, .34);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color .18s ease, background-color .18s ease, transform .18s ease;
+    }
+    .choice label strong { font-size: 1.35rem; }
+    .choice label span { color: var(--muted); font-size: .78rem; }
+    .choice input:checked + label { transform: translateY(-2px); border-color: rgba(155, 226, 125, .75); background: rgba(85, 185, 77, .14); }
+    .choice input:focus-visible + label { outline: 2px solid var(--green); outline-offset: 3px; }
+
+    .summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .summary__item { padding: 15px 16px; border: 1px solid rgba(196, 238, 180, .15); border-radius: 14px; background: rgba(255, 255, 255, .035); }
+    .summary__label { display: block; margin-bottom: 6px; color: var(--muted); font-size: .76rem; }
+    .summary__value { display: block; overflow-wrap: anywhere; font-weight: 650; }
+    .summary__item--full { grid-column: 1 / -1; }
+    .note { margin: 20px 0 0; color: var(--muted); font-size: .82rem; line-height: 1.5; }
+
+    .wizard__footer {
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 18px clamp(22px, 5vw, 48px);
+      border-top: 1px solid rgba(196, 238, 180, .12);
+      background: rgba(0, 0, 0, .12);
+    }
+    .footer__left, .footer__right { display: flex; align-items: center; gap: 10px; }
+    .button {
+      min-height: 44px;
+      padding: 10px 17px;
+      border: 1px solid rgba(196, 238, 180, .2);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .04);
+      color: #e5efe0;
+      font-weight: 650;
+      cursor: pointer;
+      transition: transform .16s ease, background-color .16s ease, border-color .16s ease;
+    }
+    .button:hover { transform: translateY(-1px); border-color: rgba(196, 238, 180, .42); background: rgba(255, 255, 255, .08); }
+    .button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+    .button--primary { border-color: rgba(155, 226, 125, .55); background: linear-gradient(135deg, #5bbb51, #2f873e); color: #06170a; }
+    .button--primary:hover { background: linear-gradient(135deg, #75d566, #3c9d49); }
+    .button--quiet { border-color: transparent; background: transparent; color: var(--muted); }
+    .step-count { color: var(--muted); font-size: .8rem; }
+    .success { display: none; margin: 16px 0 0; color: var(--green); font-size: .9rem; }
+    .success.is-visible { display: block; }
+
+    @media (max-width: 620px) {
+      body { padding: 10px; }
+      .wizard { height: calc(100svh - 20px); }
+      .wizard { border-radius: 21px; }
+      .wizard__top { padding-top: 24px; }
+      .progress { gap: 6px; }
+      .progress__row { justify-content: center; }
+      .progress__label { font-size: .68rem; text-align: center; }
+      .progress__step { text-align: center; }
+      .progress__line { display: none; }
+      .wizard__content { padding: 20px; }
+      .fields, .summary { grid-template-columns: 1fr; }
+      .field--full, .summary__item--full { grid-column: auto; }
+      .step[data-step="2"] .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .step[data-step="2"] .field--full { grid-column: 1 / -1; }
+      .step__description { margin-bottom: 18px; }
+      .field { gap: 6px; }
+      .control { min-height: 42px; padding: 9px 11px; }
+      .choice-grid { gap: 8px; }
+      .choice label { min-height: 86px; }
+      .wizard__footer { padding: 12px 16px; }
+      .button { min-height: 40px; padding: 8px 13px; }
+      .footer__left .button--quiet { display: none; }
+      .step-count { display: none; }
+    }
+
+    @media (max-height: 680px) {
+      .wizard__top { padding-top: 16px; padding-bottom: 14px; }
+      .progress { margin-top: 16px; }
+      .wizard__content { padding-top: 20px; padding-bottom: 20px; }
+      .step__description { margin-bottom: 16px; }
+      .wizard__footer { padding-top: 12px; padding-bottom: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wizard" aria-labelledby="wizard-title">
+    <header class="wizard__top">
+      <p class="eyebrow">Gestor de torneos</p>
+      <h1 id="wizard-title">Crear torneo</h1>
+      <p class="wizard__intro">Completá los datos paso a paso. Al final vas a poder revisar todo antes de crear el torneo.</p>
+
+      <nav class="progress" aria-label="Progreso del formulario">
+        <div class="progress__step is-active" data-progress="0"><div class="progress__row"><span class="progress__number">1</span><span class="progress__label">Básicos</span></div><span class="progress__line"></span></div>
+        <div class="progress__step" data-progress="1"><div class="progress__row"><span class="progress__number">2</span><span class="progress__label">Sede y cupo</span></div><span class="progress__line"></span></div>
+        <div class="progress__step" data-progress="2"><div class="progress__row"><span class="progress__number">3</span><span class="progress__label">Fechas y premio</span></div><span class="progress__line"></span></div>
+        <div class="progress__step" data-progress="3"><div class="progress__row"><span class="progress__number">4</span><span class="progress__label">Revisión</span></div><span class="progress__line"></span></div>
+      </nav>
+    </header>
+
+    <form id="tournament-form" novalidate>
+      <div class="wizard__content">
+        <section class="step is-active" data-step="0" aria-labelledby="step-one-title">
+          <h2 class="step__heading" id="step-one-title">¿Cómo se va a llamar?</h2>
+          <p class="step__description">Empecemos por identificar el torneo y su categoría.</p>
+          <div class="fields">
+            <div class="field field--full">
+              <label for="name">Nombre del torneo</label>
+              <input class="control" id="name" name="nombre" type="text" placeholder="Ej.: Copa de Primavera" minlength="3" required>
+              <span class="error" data-error="name"></span>
+            </div>
+            <div class="field field--full">
+              <label for="category">Categoría</label>
+              <select class="control" id="category" name="categoria" required>
+                <option value="">Elegí una categoría</option>
+                <option>Sub-16</option>
+                <option>Sub-18</option>
+                <option>Primera</option>
+                <option>Intermedia</option>
+              </select>
+              <span class="error" data-error="category"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="step" data-step="1" aria-labelledby="step-two-title">
+          <h2 class="step__heading" id="step-two-title">Sede y cantidad de jugadores</h2>
+          <p class="step__description">Definí dónde se juega y cuántos participantes tendrá el cuadro.</p>
+          <div class="fields">
+            <div class="field field--full">
+              <label for="location">Sede</label>
+              <input class="control" id="location" name="ubicacion" type="text" placeholder="Ej.: Club Tenis del Parque" required>
+              <span class="field__hint">Podés escribir el club, la ciudad o ambos.</span>
+              <span class="error" data-error="location"></span>
+            </div>
+            <div class="field field--full">
+              <label>Cupo del torneo</label>
+              <div class="choice-grid" role="radiogroup" aria-label="Cantidad de jugadores">
+                <div class="choice"><input id="players-16" type="radio" name="jugadores" value="16" checked><label for="players-16"><strong>16</strong><span>jugadores</span></label></div>
+                <div class="choice"><input id="players-32" type="radio" name="jugadores" value="32"><label for="players-32"><strong>32</strong><span>jugadores</span></label></div>
+                <div class="choice"><input id="players-64" type="radio" name="jugadores" value="64"><label for="players-64"><strong>64</strong><span>jugadores</span></label></div>
+              </div>
+              <span class="field__hint">El sorteo se habilita cuando se complete el cupo.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="step" data-step="2" aria-labelledby="step-three-title">
+          <h2 class="step__heading" id="step-three-title">Fechas y premio</h2>
+          <p class="step__description">Indicá el período previsto y, si corresponde, el monto del premio.</p>
+          <div class="fields">
+            <div class="field">
+              <label for="start-date">Fecha de inicio</label>
+              <input class="control" id="start-date" name="fechaInicio" type="date" required>
+              <span class="error" data-error="start-date"></span>
+            </div>
+            <div class="field">
+              <label for="end-date">Fecha de finalización</label>
+              <input class="control" id="end-date" name="fechaFin" type="date" required>
+              <span class="error" data-error="end-date"></span>
+            </div>
+            <div class="field field--full">
+              <label for="prize">Premio (opcional)</label>
+              <input class="control" id="prize" name="montoPremio" type="number" min="0" step="100" placeholder="0">
+              <span class="field__hint">Podés dejarlo en cero si el torneo no tiene premio en dinero.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="step" data-step="3" aria-labelledby="step-four-title">
+          <h2 class="step__heading" id="step-four-title">Revisá los datos</h2>
+          <p class="step__description">Así se va a mostrar el torneo antes de publicarse.</p>
+          <div class="summary" aria-live="polite">
+            <div class="summary__item"><span class="summary__label">Nombre</span><strong class="summary__value" id="summary-name">—</strong></div>
+            <div class="summary__item"><span class="summary__label">Categoría</span><strong class="summary__value" id="summary-category">—</strong></div>
+            <div class="summary__item"><span class="summary__label">Sede</span><strong class="summary__value" id="summary-location">—</strong></div>
+            <div class="summary__item"><span class="summary__label">Cupo</span><strong class="summary__value" id="summary-players">—</strong></div>
+            <div class="summary__item"><span class="summary__label">Inicio</span><strong class="summary__value" id="summary-start">—</strong></div>
+            <div class="summary__item"><span class="summary__label">Finalización</span><strong class="summary__value" id="summary-end">—</strong></div>
+            <div class="summary__item summary__item--full"><span class="summary__label">Premio</span><strong class="summary__value" id="summary-prize">—</strong></div>
+          </div>
+          <p class="note">Al crear el torneo, la inscripción queda abierta. El organizador podrá iniciar el sorteo cuando se complete el cupo.</p>
+          <p class="success" id="success-message" role="status">Concepto: los datos están listos para enviarse al backend.</p>
+        </section>
+      </div>
+
+      <footer class="wizard__footer">
+        <div class="footer__left">
+          <button class="button button--quiet" type="button" id="cancel">Salir</button>
+          <button class="button" type="button" id="back" hidden>← Volver</button>
+        </div>
+        <span class="step-count" id="step-count">Paso 1 de 4</span>
+        <div class="footer__right">
+          <button class="button button--primary" type="button" id="next">Continuar →</button>
+          <button class="button button--primary" type="submit" id="create" hidden>Crear torneo</button>
+        </div>
+      </footer>
+    </form>
+  </main>
+
+  <script>
+    const form = document.querySelector('#tournament-form');
+    const steps = [...document.querySelectorAll('[data-step]')];
+    const progressSteps = [...document.querySelectorAll('[data-progress]')];
+    const backButton = document.querySelector('#back');
+    const nextButton = document.querySelector('#next');
+    const createButton = document.querySelector('#create');
+    const count = document.querySelector('#step-count');
+    const success = document.querySelector('#success-message');
+    let current = 0;
+
+    const field = (id) => document.getElementById(id);
+    const value = (id) => field(id).value.trim();
+
+    function setError(id, message) {
+      const input = field(id);
+      const error = document.querySelector(`[data-error="${id}"]`);
+      input?.setAttribute('aria-invalid', message ? 'true' : 'false');
+      if (error) error.textContent = message;
+    }
+
+    function validate(stepIndex) {
+      let valid = true;
+      const check = (id, message) => {
+        const input = field(id);
+        const failed = !input.value.trim() || (id === 'name' && input.value.trim().length < 3);
+        setError(id, failed ? message : '');
+        if (failed) valid = false;
+      };
+
+      if (stepIndex === 0) {
+        check('name', 'Escribí al menos 3 caracteres.');
+        check('category', 'Elegí una categoría.');
+      }
+      if (stepIndex === 1) check('location', 'Indicá la sede del torneo.');
+      if (stepIndex === 2) {
+        check('start-date', 'Elegí la fecha de inicio.');
+        check('end-date', 'Elegí la fecha de finalización.');
+        if (value('start-date') && value('end-date') && value('end-date') < value('start-date')) {
+          setError('end-date', 'La fecha de finalización debe ser igual o posterior al inicio.');
+          valid = false;
+        }
+      }
+      return valid;
+    }
+
+    function updateSummary() {
+      document.querySelector('#summary-name').textContent = value('name') || '—';
+      document.querySelector('#summary-category').textContent = value('category') || '—';
+      document.querySelector('#summary-location').textContent = value('location') || '—';
+      document.querySelector('#summary-players').textContent = `${form.querySelector('[name="jugadores"]:checked').value} jugadores`;
+      document.querySelector('#summary-start').textContent = value('start-date') || '—';
+      document.querySelector('#summary-end').textContent = value('end-date') || '—';
+      const prize = Number(value('prize') || 0);
+      document.querySelector('#summary-prize').textContent = prize ? `$${new Intl.NumberFormat('es-AR').format(prize)}` : 'Sin premio en dinero';
+    }
+
+    function render() {
+      steps.forEach((step, index) => step.classList.toggle('is-active', index === current));
+      progressSteps.forEach((step, index) => {
+        step.classList.toggle('is-active', index === current);
+        step.classList.toggle('is-done', index < current);
+      });
+      backButton.hidden = current === 0;
+      nextButton.hidden = current === steps.length - 1;
+      createButton.hidden = current !== steps.length - 1;
+      count.textContent = `Paso ${current + 1} de ${steps.length}`;
+      success.classList.remove('is-visible');
+      if (current === steps.length - 1) updateSummary();
+    }
+
+    nextButton.addEventListener('click', () => {
+      if (!validate(current)) return;
+      current = Math.min(current + 1, steps.length - 1);
+      render();
+    });
+
+    backButton.addEventListener('click', () => {
+      current = Math.max(current - 1, 0);
+      render();
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      success.classList.add('is-visible');
+    });
+
+    document.querySelector('#cancel').addEventListener('click', () => {
+      form.reset();
+      current = 0;
+      render();
+    });
+  </script>
+</body>
+</html>

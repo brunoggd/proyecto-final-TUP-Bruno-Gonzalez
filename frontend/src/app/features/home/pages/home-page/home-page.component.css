@@ -1,7 +1,6 @@
 .home {
     background: url('../../../../../../public/bg-1.jpg') rgba(0, 0, 0, 0.467);
     background-position: center;
-    background-attachment: fixed;
     height: 100vh;
     overflow: hidden;
 }
@@ -16,7 +15,6 @@
     height: 100vh;
     background-blend-mode: darken;
     background-position: center;
-    background-attachment: fixed;
 }
 
 .home-page__content {
@@ -27,8 +25,7 @@
     overflow: auto;
     width: 100%;
     min-height: 100vh;
-    backdrop-filter: blur(2px);
-    background-color: rgba(0, 0, 0, 0.366);
+    background-color: rgba(0, 0, 0, .46);
     scroll-snap-align: start;
 }
 
@@ -36,7 +33,6 @@
     background: url('../../../../../../public/bg-2.jpg') rgba(0, 0, 0, 0.693);
     background-blend-mode: darken;
     background-position: center;
-    background-attachment: fixed;
 }
 
 #section-3 {
@@ -47,7 +43,6 @@
     background: url('../../../../../../public/bg-3.png') rgba(0, 0, 0, 0.288);
     background-blend-mode: darken;
     background-position: center;
-    background-attachment: fixed;
 }
 
 .home-page__register-and-login {

@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { LoginService } from '../../../../core/services/login.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 interface LoginInfo {
   email: string;
@@ -17,8 +17,10 @@ export class LoginFormComponent {
   private loginService = inject(LoginService);
   private fb = inject(FormBuilder);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   readonly error = signal<string | null>(null);
+  readonly sesionVencida = this.route.snapshot.queryParamMap.get('sessionExpired') === 'true';
 
   loginForm = this.fb.group({
     email: this.fb.nonNullable.control('', [Validators.required, Validators.email]),

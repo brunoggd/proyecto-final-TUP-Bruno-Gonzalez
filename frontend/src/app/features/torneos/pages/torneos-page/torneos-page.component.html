@@ -1,7 +1,28 @@
-<div class="torneos" *ngIf="menu === 0">
+<div class="torneos" [class.torneos--jugador]="soyJugador()" *ngIf="menu === 0">
+    <app-advice
+        *ngIf="feedback() as aviso"
+        class="torneos__feedback"
+        [type]="aviso.type"
+        [message]="aviso.message"
+        [showRetry]="aviso.retryable"
+        [dismissible]="!aviso.retryable"
+        (retry)="reintentarFeedback()"
+        (dismiss)="limpiarFeedback()">
+    </app-advice>
+
     <div class="search-section">
         <div class="search-section__search-bar">
-            <button class="torneo-alta-button" (click)="toggleMenuAltaTorneo()" *ngIf="!soyJugador()">+</button>
+            <div class="torneos__quick-actions" *ngIf="soyOrganizador()">
+                <button class="weather-button" type="button" (click)="abrirPaginaClimatica()">
+                    <img src="clima.png" alt="weather" class="weather-img">
+                </button>
+                <button class="torneo-alta-button" type="button" (click)="toggleMenuAltaTorneo()">
+                    <span aria-hidden="true">＋</span><span>Crear torneo</span>
+                </button>
+                <button class="categoria-alta-button" type="button" (click)="abrirAltaCategoria()">
+                    <span aria-hidden="true">＋</span><span>Añadir categoría</span>
+                </button>
+            </div>
             <div class="search-container">
                 <img src="buscar.png" alt="buscar" class="img">
                 <input type="search" class="search-input" placeholder="Buscá un torneo por nombre..." (input)="filtrar()" [(ngModel)]="nombreTorneo">
@@ -19,62 +40,45 @@
                 <option value="">Todas</option>
                 <option *ngFor="let s of sedes" [value]="s.ubicacion"> {{ s.ubicacion }} </option>
             </select>
-            <label for="visualizacionTorneos" class="label" *ngIf="!soyJugador()">Ver:</label>
-            <select class="select" name="visualizacionTorneos" [(ngModel)]="verSoloMisTorneos" (change)="cargarTorneos()" *ngIf="!soyJugador()">
+            <label for="estado" class="label">Estado:</label>
+            <select class="select" id="estado" name="estado" [(ngModel)]="estadoSeleccionado" (change)="filtrar()">
+                <option value="">Todos</option>
+                <option value="inscripcion_abierta">Inscripciones abiertas</option>
+                <option value="en_curso">En curso</option>
+                <option value="finalizado">Finalizado</option>
+            </select>
+            <label for="visualizacionTorneos" class="label" *ngIf="soyOrganizador()">Ver:</label>
+            <select class="select" name="visualizacionTorneos" [(ngModel)]="verSoloMisTorneos" (change)="cargarTorneos()" *ngIf="soyOrganizador()">
                 <option [ngValue]="true">Mis torneos</option>
                 <option [ngValue]="false" *ngIf="!torneoEditorHabilitado">Todos los torneos</option>
             </select>
         </div>
     </div>
-    <div class="torneos__gestion" [ngStyle]="{'height': torneoEditorHabilitado ? '85vh' : '75vh'}">
-        <div class="torneos__gestion-resultados" *ngIf="!torneoEditorHabilitado">
-            <div *ngFor="let t of torneos">
-                <app-torneo-card
-                *ngIf="!torneoSeleccionado || !torneoEditorHabilitado"
-                [esMiTorneo]="esMiTorneo(t)"
-                [torneo]="t"
-                [nombreCategoria]="nombreCategoriaPorId(t.id_categoria)"
-                (torneoSeleccionado)="seleccionarTorneo($event)"
-                (eliminar)="eliminarTorneo($event)"
-                (anotarse)="agregarInscripcion($event)"
-                ></app-torneo-card>
-            </div>
-        </div>
-        <div class="torneos_gestion-resultados-small" *ngIf="torneoEditorHabilitado">
-            <div class="torneos_gestion-resultados-small-torneos">
+    <div class="torneos__gestion" [class.torneos__gestion--jugador]="soyJugador()">
+        <div class="torneos__gestion-resultados">
+            @if (loading()) {
+                <app-loader-1></app-loader-1>
+            } @else if (errorCarga()) {
+                <app-advice [message]="errorCarga()!" (retry)="reintentarCarga()"> </app-advice>
+            } @else if (torneos.length === 0) {
+                <p class="torneos__sin-resultados">No hay torneos que coincidan con estos filtros.</p>
+            } @else {
                 <div *ngFor="let t of torneos">
-                    <app-torneo-card-small
-                    *ngIf="torneoSeleccionado && torneoEditorHabilitado && esMiTorneo(t)"
+                    <app-torneo-card
+                    [esMiTorneo]="esMiTorneo(t)"
                     [torneo]="t"
-                    [seleccionado]="torneoSeleccionado.id_torneo === t.id_torneo"
+                    [nombreCategoria]="nombreCategoriaPorId(t.id_categoria)"
                     (torneoSeleccionado)="seleccionarTorneo($event)"
                     (eliminar)="eliminarTorneo($event)"
-                    ></app-torneo-card-small>
-                </div> 
-            </div>
-            <app-pagination 
-            *ngIf="totalPages() > 0 && torneoEditorHabilitado" 
-            [currentPage]="currentPage()" 
-            [totalPages]="totalPages()"
-            (pageChange)="cambiarPagina($event)"
-            ></app-pagination>
+                    (anotarse)="agregarInscripcion($event)"
+                    ></app-torneo-card>
+                </div>
+            }
         </div>
-        <div class="torneos__gestion-panel-torneo" *ngIf="torneoSeleccionado && torneoEditorHabilitado">
-            <app-torneo-editor 
-            *ngIf="torneoSeleccionado"
-            
-            [torneo]="torneoSeleccionado"
-            [jugadoresInscriptos]="jugadoresInscriptos" 
-            [partidos]="partidos"
-            [categorias]="categorias"
-
-            (torneoModificado)="guardarCambios($event)"
-            (inscripcionEliminada)="eliminarInscripcion($event)"
-            (iniciarSorteo)="iniciarSorteo($event)"
-            (partidosActualizados)="actualizarPartidos($event)"
-            (volver)="toggleEditorTorneo($event)"
-            ></app-torneo-editor>
-        </div>
+        <app-mis-inscripciones
+            *ngIf="soyJugador()"
+            [refreshToken]="misInscripcionesRefresh">
+        </app-mis-inscripciones>
     </div>
     <app-pagination 
     *ngIf="totalPages() > 0 && !torneoEditorHabilitado" 
@@ -84,8 +88,72 @@
     ></app-pagination>
 </div>
 
+<div
+    class="torneo-modal-backdrop"
+    *ngIf="torneoEditorHabilitado && torneoSeleccionado"
+    (click)="toggleEditorTorneo(false)">
+    <section
+        class="torneo-modal"
+        [class.torneo-modal--solo-lectura]="modalSoloLectura"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Detalle del torneo"
+        (click)="$event.stopPropagation()">
+
+        <button
+            class="torneo-modal__close"
+            type="button"
+            aria-label="Cerrar"
+            (click)="toggleEditorTorneo(false)">×</button>
+
+        <!-- Vista del organizador propietario -->
+        <app-torneo-editor
+            *ngIf="!modalSoloLectura"
+            [torneo]="torneoSeleccionado"
+            [jugadoresInscriptos]="jugadoresInscriptos"
+            [partidos]="partidos"
+            [categorias]="categorias"
+            (torneoModificado)="guardarCambios($event)"
+            (inscripcionEliminada)="eliminarInscripcion($event)"
+            (iniciarSorteo)="iniciarSorteo($event)"
+            (partidosActualizados)="actualizarPartidos($event)"
+            (volver)="toggleEditorTorneo($event)">
+        </app-torneo-editor>
+
+        <!-- Vista de seguimiento para jugadores -->
+        <div *ngIf="modalSoloLectura" class="torneo-progreso">
+            <header class="torneo-progreso__header">
+            <div>
+                <p
+                    class="torneo-progreso__estado"
+                    [ngClass]="'torneo-progreso__estado--' + torneoSeleccionado.estado">
+                    {{ etiquetaEstadoTorneo(torneoSeleccionado.estado) }}
+                </p>
+                <h2>{{ torneoSeleccionado.nombre }}</h2>
+                <p>{{ nombreCategoriaPorId(torneoSeleccionado.id_categoria) }}</p>
+            </div>
+            </header>
+
+            <p *ngIf="partidos.length === 0" class="torneo-progreso__vacio">
+            Todavía no hay partidos publicados para este torneo.
+            </p>
+
+            <app-partidos-page
+            *ngIf="partidos.length > 0"
+            [partidos]="partidos"
+            [idTorneo]="torneoSeleccionado.id_torneo"
+            [fechaInicioTorneo]="torneoSeleccionado.fechaInicio"
+            [fechaFinTorneo]="torneoSeleccionado.fechaFin"
+            [soloLectura]="true">
+            </app-partidos-page>
+        </div>
+        </section>
+</div>
+
 <div class="alta-torneos" *ngIf="menu === 1">
     <app-torneo-alta
+    [errorCreacion]="errorAlta()"
+    [guardando]="guardandoTorneo()"
     (crear)="crearTorneo($event)"
     (salir)="toggleMenuTorneos()"
     ></app-torneo-alta>

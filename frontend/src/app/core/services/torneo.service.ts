@@ -5,7 +5,7 @@ import { Torneo } from '../interfaces/torneo.interface';
 import { JugadorInscripto } from '../interfaces/jugador-inscripto';
 import { PartidoDTO } from '../interfaces/partido-dto.interface';
 import { SedeTorneo } from '../interfaces/sede-torneo.interface';
-import { TorneoAlta } from '../interfaces/torneo-alta.interface';
+import { TorneoAlta, TorneoEdicion } from '../interfaces/torneo-alta.interface';
 import { PaginatedResult } from '../interfaces/paginated-result.interface';
 
 @Injectable({
@@ -35,7 +35,7 @@ export class TorneoService {
     return this.http.get<Torneo>(`${this.apiUrl}/${id}`, { headers: this.getHeaders() });
   }
 
-  filtrar(nombre?: string, categoria?: string, sede?: string, limit: number = 10, offset: number = 0): Observable<PaginatedResult<Torneo>> {
+  filtrar(nombre?: string, categoria?: string, sede?: string, limit: number = 10, offset: number = 0, estado?: Torneo['estado'] | ''): Observable<PaginatedResult<Torneo>> {
     let params = new HttpParams().set('limit', limit).set('offset', offset);
 
     if (nombre?.trim()) {
@@ -50,10 +50,14 @@ export class TorneoService {
       params = params.set('sede', sede.trim());
     }
 
+    if (estado) {
+      params = params.set('estado', estado);
+    }
+
     return this.http.get<PaginatedResult<Torneo>>(`${this.apiUrl}/filtrar`,{ params, headers: this.getHeaders() });
   }
 
-  filtrarMisTorneos(nombre?: string, categoria?: string, sede?: string, limit = 10, offset = 0): Observable<PaginatedResult<Torneo>> {
+  filtrarMisTorneos(nombre?: string, categoria?: string, sede?: string, limit = 10, offset = 0, estado?: Torneo['estado'] | ''): Observable<PaginatedResult<Torneo>> {
     let params = new HttpParams().set('limit', limit).set('offset', offset);
 
     if (nombre?.trim()) {
@@ -66,6 +70,10 @@ export class TorneoService {
     
     if (sede?.trim()) {
       params = params.set('sede', sede.trim());
+    }
+
+    if (estado) {
+      params = params.set('estado', estado);
     }
 
     return this.http.get<PaginatedResult<Torneo>>(`${this.apiUrl}/mis-torneos/filtrar`, { params, headers: this.getHeaders() });
@@ -83,7 +91,7 @@ export class TorneoService {
     return this.http.post<{ mensaje: string; partidos: number }>(`${this.apiUrl}/sorteo/${idTorneo}`, {}, { headers: this.getHeaders() });
   }
 
-  update(id: number, torneo: TorneoAlta): Observable<Torneo> {
+  update(id: number, torneo: TorneoEdicion): Observable<Torneo> {
     return this.http.put<Torneo>(`${this.apiUrl}/${id}`, torneo, { headers: this.getHeaders() });
   }
 

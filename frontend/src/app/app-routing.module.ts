@@ -10,6 +10,7 @@ import { RolesPageComponent } from './features/roles/pages/roles-page/roles-page
 import { TorneosPageComponent } from './features/torneos/pages/torneos-page/torneos-page.component';
 import { LoginPageComponent } from './features/login/pages/login-page/login-page.component';
 import { RegisterPageComponent } from './features/register/pages/register-page/register-page.component';
+import { WeatherPageComponent } from './features/weather/pages/weather-page/weather-page.component';
 
 const routes: Routes = [
   {path: '', component: HomePageComponent},
@@ -21,7 +22,8 @@ const routes: Routes = [
   {path: 'partidos', component: PartidosPageComponent},
   {path: 'personas', component: PersonasPageComponent},
   {path: 'roles', component: RolesPageComponent},
-  {path: 'torneos', component: TorneosPageComponent}
+  {path: 'torneos', component: TorneosPageComponent},
+  {path: 'weather', component: WeatherPageComponent}
 ];
 
 @NgModule({

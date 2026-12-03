@@ -1,7 +1,9 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Inscripcion } from '../interfaces/inscripcion.interface';
+import { InscripcionConTorneo } from '../interfaces/inscripcion-con-torneo.interface';
+import { PaginatedResult } from '../interfaces/paginated-result.interface';
 
 @Injectable({
   providedIn: 'root'
@@ -26,6 +28,17 @@ export class InscripcionService {
 
   getById(id: number): Observable<Inscripcion> {
     return this.http.get<Inscripcion>(`${this.apiUrl}/${id}`, { headers: this.getHeaders() });
+  }
+
+  getMine(limit: number, offset: number): Observable<PaginatedResult<InscripcionConTorneo>> {
+    const params = new HttpParams()
+      .set('limit', limit)
+      .set('offset', offset);
+
+    return this.http.get<PaginatedResult<InscripcionConTorneo>>(
+      `${this.apiUrl}/mis-inscripciones`,
+      { params, headers: this.getHeaders() }
+    );
   }
 
   create(inscripcion: Omit<Inscripcion, 'id_inscripcion'>): Observable<Inscripcion> {

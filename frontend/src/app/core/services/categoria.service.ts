@@ -1,10 +1,8 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Categoria } from '../interfaces/categoria.interface';
+import { Categoria, CategoriaInput } from '../interfaces/categoria.interface';
 import { NombreCategoria } from '../interfaces/nombre-categoria.interface';
-
-type categoriaInput = Pick<Categoria, 'nombre'>;
 
 @Injectable({
   providedIn: 'root'
@@ -35,11 +33,11 @@ export class CategoriaService {
     return this.http.get<Categoria>(`${this.apiUrl}/${id}`, { headers: this.getHeaders() });
   }
 
-  create(categoria: categoriaInput): Observable<Categoria> {
+  create(categoria: CategoriaInput): Observable<Categoria> {
     return this.http.post<Categoria>(this.apiUrl, categoria, { headers: this.getHeaders() });
   }
 
-  update(id: number, categoria: categoriaInput): Observable<Categoria> {
+  update(id: number, categoria: CategoriaInput): Observable<Categoria> {
     return this.http.put<Categoria>(`${this.apiUrl}/${id}`, categoria, { headers: this.getHeaders() });
   }
 

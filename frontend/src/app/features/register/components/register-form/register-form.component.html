@@ -1,79 +1,131 @@
-<div class="register-form-container">
-    <form [formGroup]="registerForm" (ngSubmit)="registrarse()" class="register-form">
-        <div class="register-form__header">
-            <div class="register-form__header-button">
-                <button class="home-button" routerLink="/">←</button>
+<main class="register-form-container" aria-labelledby="register-title">
+    <form [formGroup]="registerForm" (ngSubmit)="registrarse()" class="register-form" novalidate>
+        <header class="register-form__header">
+            <a class="register-form__home-button" routerLink="/" aria-label="Volver al inicio">←</a>
+            <div class="register-form__heading">
+                <p class="register-form__eyebrow">Gestor de torneos</p>
+                <h1 class="register-form-main-title" id="register-title">Crear cuenta</h1>
+                <p class="register-form__description">Unos pocos pasos para empezar.</p>
             </div>
-            <div class="register-form__header-main-title">
-                <p class="register-form-main-title">Crea una cuenta</p>
-            </div>
+            <span class="register-form__header-spacer" aria-hidden="true"></span>
+
+            <nav class="register-form__progress" aria-label="Progreso del registro">
+                <div
+                    class="register-form__progress-step"
+                    *ngFor="let paso of pasos; let i = index"
+                    [class.is-active]="pasoActual === i"
+                    [class.is-done]="pasoActual > i"
+                    [attr.aria-current]="pasoActual === i ? 'step' : null">
+                    <div class="register-form__progress-row">
+                        <span class="register-form__progress-number">{{ pasoActual > i ? '✓' : i + 1 }}</span>
+                        <span class="register-form__progress-label">{{ paso }}</span>
+                    </div>
+                    <span class="register-form__progress-line" *ngIf="i < pasos.length - 1"></span>
+                </div>
+            </nav>
+        </header>
+
+        <div class="register-form__content">
+            <section class="register-form__step register-form__step--scrollable" *ngIf="pasoActual === 0" aria-labelledby="register-personal-title">
+                <h2 class="register-form__step-title" id="register-personal-title">Datos personales</h2>
+                <p class="register-form__step-description">Contanos cómo te llamás y cuándo naciste.</p>
+
+                <div class="register-form__fields">
+                    <div class="register-form__field">
+                        <label class="register-form__field-label" for="nombre">Nombre</label>
+                        <input class="register-control" id="nombre" formControlName="nombre" type="text" placeholder="Ej.: Juan"
+                            [attr.aria-invalid]="f.nombre.touched && f.nombre.invalid">
+                        <span class="register-error" *ngIf="f.nombre.touched && f.nombre.errors?.['required']">El nombre es obligatorio.</span>
+                    </div>
+
+                    <div class="register-form__field">
+                        <label class="register-form__field-label" for="apellido">Apellido</label>
+                        <input class="register-control" id="apellido" formControlName="apellido" type="text" placeholder="Ej.: Pérez"
+                            [attr.aria-invalid]="f.apellido.touched && f.apellido.invalid">
+                        <span class="register-error" *ngIf="f.apellido.touched && f.apellido.errors?.['required']">El apellido es obligatorio.</span>
+                    </div>
+
+                    <div class="register-form__field register-form__field--full">
+                        <label class="register-form__field-label" for="fecha-nacimiento">Fecha de nacimiento</label>
+                        <input class="register-control" id="fecha-nacimiento" formControlName="fecha_nacimiento" type="date"
+                            [attr.aria-invalid]="f.fecha_nacimiento.touched && f.fecha_nacimiento.invalid">
+                        <span class="register-error" *ngIf="f.fecha_nacimiento.touched && f.fecha_nacimiento.errors?.['required']">La fecha de nacimiento es obligatoria.</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="register-form__step" *ngIf="pasoActual === 1" aria-labelledby="register-access-title">
+                <h2 class="register-form__step-title" id="register-access-title">Datos de acceso</h2>
+                <p class="register-form__step-description">Usá un correo válido y una contraseña de al menos 8 caracteres.</p>
+
+                <div class="register-form__fields">
+                    <div class="register-form__field register-form__field--full">
+                        <label class="register-form__field-label" for="email">Email</label>
+                        <input class="register-control" id="email" formControlName="email" type="email" autocomplete="email"
+                            placeholder="example@gmail.com" [attr.aria-invalid]="f.email.touched && f.email.invalid">
+                        <span class="register-error" *ngIf="f.email.touched && f.email.errors?.['required']">El email es obligatorio.</span>
+                        <span class="register-error" *ngIf="f.email.touched && f.email.errors?.['email']">Ingresá un email válido.</span>
+                    </div>
+
+                    <div class="register-form__field register-form__field--full">
+                        <label class="register-form__field-label" for="contrasena">Contraseña</label>
+                        <input class="register-control" id="contrasena" formControlName="contrasena" type="password" autocomplete="new-password"
+                            placeholder="Al menos 8 caracteres" [attr.aria-invalid]="f.contrasena.touched && f.contrasena.invalid">
+                        <span class="register-error" *ngIf="f.contrasena.touched && f.contrasena.errors?.['required']">La contraseña es obligatoria.</span>
+                        <span class="register-error" *ngIf="f.contrasena.touched && f.contrasena.errors?.['minlength']">Debe tener al menos 8 caracteres.</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="register-form__step" *ngIf="pasoActual === 2" aria-labelledby="register-role-title">
+                <h2 class="register-form__step-title" id="register-role-title">Elegí tu perfil</h2>
+                <p class="register-form__step-description">Podés registrarte como jugador, organizador o espectador.</p>
+
+                <fieldset class="register-form__role-fieldset">
+                    <legend class="register-form__field-label">¿Cómo vas a usar la plataforma?</legend>
+                    <div class="register-form__roles">
+                        <div class="register-form__role-option">
+                            <input id="rol-jugador" type="radio" formControlName="rol" value="jugador">
+                            <label for="rol-jugador"><strong>Jugador</strong><span>Inscribite y seguí tus partidos.</span></label>
+                        </div>
+                        <div class="register-form__role-option">
+                            <input id="rol-organizador" type="radio" formControlName="rol" value="organizador">
+                            <label for="rol-organizador"><strong>Organizador</strong><span>Creá torneos y administrá sus etapas.</span></label>
+                        </div>
+                        <div class="register-form__role-option">
+                            <input id="rol-espectador" type="radio" formControlName="rol" value="espectador">
+                            <label for="rol-espectador"><strong>Espectador</strong><span>Consultá torneos y resultados.</span></label>
+                        </div>
+                    </div>
+                    <span class="register-error" *ngIf="f.rol.touched && f.rol.invalid">Elegí un perfil para continuar.</span>
+                </fieldset>
+            </section>
+
+            <section class="register-form__step register-form__step--scrollable" *ngIf="pasoActual === 3" aria-labelledby="register-review-title">
+                <h2 class="register-form__step-title" id="register-review-title">Revisá tu cuenta</h2>
+                <p class="register-form__step-description">Confirmá que los datos estén bien antes de registrarte.</p>
+
+                <div class="register-form__summary">
+                    <div class="register-summary-item"><span>Nombre</span><strong>{{ f.nombre.value }} {{ f.apellido.value }}</strong></div>
+                    <div class="register-summary-item"><span>Fecha de nacimiento</span><strong>{{ f.fecha_nacimiento.value }}</strong></div>
+                    <div class="register-summary-item register-summary-item--full"><span>Email</span><strong>{{ f.email.value }}</strong></div>
+                    <div class="register-summary-item register-summary-item--full"><span>Perfil</span><strong>{{ f.rol.value }}</strong></div>
+                </div>
+                <p class="register-form__note">Al confirmar, se creará tu cuenta y vas a ingresar a la plataforma.</p>
+            </section>
         </div>
 
-        <div class="register-form__field">
-            <label class="register-form__field-label">Nombre:</label>
-            <input class="register-form-input-text" formControlName="nombre" type="text" placeholder="Jhon">
-            <div *ngIf="registerForm.get('nombre')?.invalid && registerForm.get('nombre')?.touched">
-                El nombre es obligatorio
+        <footer class="register-form__footer">
+            <div class="register-form__footer-side">
+                <a class="register-form__login-link" routerLink="/login">¿Ya tenés cuenta? <strong>Iniciá sesión</strong></a>
+                <button class="register-wizard-button register-wizard-button--quiet" type="button" routerLink="/">Salir</button>
+                <button class="register-wizard-button" type="button" *ngIf="pasoActual > 0" (click)="volverPaso()">← Volver</button>
             </div>
-        </div>
-
-        <div class="register-form__field">
-            <label class="register-form__field-label">Apellido:</label>
-            <input class="register-form-input-text" formControlName="apellido" type="text" placeholder="Doe">
-            <div *ngIf="registerForm.get('apellido')?.invalid && registerForm.get('apellido')?.touched">
-                El apellido es obligatorio
+            <span class="register-form__step-count">Paso {{ pasoActual + 1 }} de {{ pasos.length }}</span>
+            <div class="register-form__footer-side register-form__footer-side--end">
+                <button class="register-wizard-button register-wizard-button--primary" type="button" *ngIf="pasoActual < pasos.length - 1" (click)="avanzarPaso()">Continuar →</button>
+                <button class="register-wizard-button register-wizard-button--primary" type="submit" *ngIf="pasoActual === pasos.length - 1" [disabled]="registerForm.invalid">Crear cuenta</button>
             </div>
-        </div>
-
-        <div class="register-form__field">
-            <label class="register-form__field-label">Email:</label>
-            <input class="register-form-input-email" formControlName="email" type="email"
-                placeholder="example@gmail.com">
-            <div *ngIf="registerForm.get('email')?.invalid && registerForm.get('email')?.touched">
-                Debes ingresar un email válido
-            </div>
-        </div>
-
-        <div class="register-form__field">
-            <label class="register-form__field-label">Contraseña:</label>
-            <input class="register-form-input-password" formControlName="contrasena" type="password"
-                placeholder="12345678abc">
-            <div *ngIf="registerForm.get('contrasena')?.invalid && registerForm.get('contrasena')?.touched">
-                La contraseña debe tener al menos 8 caracteres
-            </div>
-        </div>
-
-        <div class="register-form__field" id="rol-section">
-            <label class="register-form__field-label">Rol:</label>
-            <div class="form__field-button-container">
-                <input class="input-radio" type="radio" formControlName="rol" value="jugador">
-                <p>Jugador</p>
-            </div>
-            <div class="form__field-button-container">
-                <input class="input-radio" type="radio" formControlName="rol" value="organizador">
-                <p>Organizador</p>
-            </div>
-            <div class="form__field-button-container">
-                <input class="input-radio" type="radio" formControlName="rol" value="espectador">
-                <p>Espectador</p>
-            </div>
-            <div *ngIf="registerForm.get('rol')?.invalid && registerForm.get('rol')?.touched">
-                Debes seleccionar un rol
-            </div>
-        </div>
-
-        <div class="register-form__field">
-            <label class="register-form__field-label">Fecha de nacimiento:</label>
-            <input class="register-form-input-date" formControlName="fecha_nacimiento" type="date">
-            <div *ngIf="registerForm.get('fecha_nacimiento')?.invalid && registerForm.get('fecha_nacimiento')?.touched">
-                La fecha de nacimiento es obligatoria
-            </div>
-        </div>
-
-        <button class="register-form-button" type="submit" [disabled]="registerForm.invalid">
-            Registrarse
-        </button>
-        <p class="register-form-p">¿Ya tienes una cuenta?</p>
-        <button class="login-form-button" routerLink="/login">Iniciar sesión</button>
+        </footer>
     </form>
-</div>
+</main>

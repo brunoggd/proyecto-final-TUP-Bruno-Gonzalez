@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, HostListener, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { Torneo } from '../../../../core/interfaces/torneo.interface';
 import { TorneoService } from '../../../../core/services/torneo.service';
 import { Categoria } from '../../../../core/interfaces/categoria.interface';
@@ -6,18 +6,24 @@ import { CategoriaService } from '../../../../core/services/categoria.service';
 import { InscripcionService } from '../../../../core/services/inscripcion.service';
 import { JugadorInscripto } from '../../../../core/interfaces/jugador-inscripto';
 import { PartidoDTO } from '../../../../core/interfaces/partido-dto.interface';
-import { NombreCategoria } from '../../../../core/interfaces/nombre-categoria.interface';
 import { SedeTorneo } from '../../../../core/interfaces/sede-torneo.interface';
-import { TorneoAlta } from '../../../../core/interfaces/torneo-alta.interface';
+import { TorneoAlta, TorneoEdicion } from '../../../../core/interfaces/torneo-alta.interface';
 import { Observable } from 'rxjs';
 import { AuthService } from '../../../../core/services/auth.service';
+import { Router } from '@angular/router';
+
+type TorneoFeedback = {
+  type: 'error' | 'success' | 'info';
+  message: string;
+  retryable: boolean;
+};
 
 @Component({
   selector: 'app-torneos-page',
   templateUrl: './torneos-page.component.html',
   styleUrl: './torneos-page.component.css'
 })
-export class TorneosPageComponent implements OnInit {
+export class TorneosPageComponent implements OnInit, OnDestroy {
   torneos: Torneo[] = [];
   categorias: Categoria[] = [];
   sedes: SedeTorneo[] = []
@@ -30,6 +36,7 @@ export class TorneosPageComponent implements OnInit {
   private inscripcionesService = inject(InscripcionService);
 
   private authService = inject(AuthService);
+  private router = inject(Router);
 
   torneoSeleccionado!: Torneo;
   categoriaTorneoSeleccionado!: Categoria;
@@ -37,6 +44,7 @@ export class TorneosPageComponent implements OnInit {
   nombreTorneo: string = '';
   categoriaSeleccionada: string = '';
   sedeSeleccionada: string = '';
+  estadoSeleccionado: Torneo['estado'] | '' = '';
 
   private timeOut?: ReturnType<typeof setTimeout>;
 
@@ -54,12 +62,62 @@ export class TorneosPageComponent implements OnInit {
   readonly totalPages = computed(() => Math.ceil(this.total() / this.pageSize));
 
   private modoConsulta: 'listado' | 'filtro' = 'listado';
+  private overflowAnterior: string | null = null;
+
+  modalSoloLectura = false;
+
+  // --- INICIO ESTADOS DE CARGA, ERROR Y RESULTADOS ENCONTRADOS ---
+
+  readonly loading = signal(false);
+  readonly errorCarga = signal<string | null>(null);
+  readonly feedback = signal<TorneoFeedback | null>(null);
+  readonly errorAlta = signal<string | null>(null);
+  readonly guardandoTorneo = signal(false);
+  misInscripcionesRefresh = 0;
+  private paginaSolicitada = 1;
+  private readonly erroresAuxiliares = new Set<'sedes' | 'categorias'>();
 
   esMiTorneo(torneo: Torneo): boolean {
     return (torneo.id_creador === this.authService.usuarioId);
   }
 
+  private mostrarFeedback(type: TorneoFeedback['type'], message: string, retryable = false): void {
+    this.feedback.set({ type, message, retryable });
+  }
+
+  limpiarFeedback(): void {
+    this.feedback.set(null);
+  }
+
+  reintentarFeedback(): void {
+    if (!this.feedback()?.retryable) return;
+
+    this.erroresAuxiliares.clear();
+    this.limpiarFeedback();
+    this.cargarSedes();
+    this.cargarCategorias();
+  }
+
+  private actualizarErrorAuxiliares(): void {
+    if (this.erroresAuxiliares.size === 0) {
+      if (this.feedback()?.retryable) this.limpiarFeedback();
+      return;
+    }
+
+    const mensaje = this.erroresAuxiliares.size === 2
+      ? 'No pudimos cargar las categorías ni las sedes.'
+      : this.erroresAuxiliares.has('categorias')
+        ? 'No pudimos cargar las categorías.'
+        : 'No pudimos cargar las sedes.';
+
+    this.mostrarFeedback('error', `${mensaje} Podés volver a intentarlo.`, true);
+  }
+
   cargarTorneos(page = 1): void {
+    this.paginaSolicitada = page;
+    this.errorCarga.set(null);
+    this.loading.set(true);
+
     this.modoConsulta = 'listado';
 
     const offset = (page - 1) * this.pageSize;
@@ -71,15 +129,24 @@ export class TorneosPageComponent implements OnInit {
         this.total.set(response.total);
         this.currentPage.set(page);
 
+        this.loading.set(false);
+
         console.log('RESPONSE:', response);
       },
       error: (e) => {
         console.error(e);
+
+        this.errorCarga.set(e.error?.error ?? 'No pudimos cargar los torneos. Intentá de nuevo.');
+        this.loading.set(false);
       }
     });
   }
 
   private cargarTorneosFiltrados(page: number): void {
+    this.paginaSolicitada = page;
+    this.errorCarga.set(null);
+    this.loading.set(true);
+    
     const offset = (page - 1) * this.pageSize;
 
     const resultado$ = this.verSoloMisTorneos ? this.torneosService.filtrarMisTorneos(
@@ -87,13 +154,15 @@ export class TorneosPageComponent implements OnInit {
       this.categoriaSeleccionada,
       this.sedeSeleccionada,
       this.pageSize,
-      offset
+      offset,
+      this.estadoSeleccionado
     ) : this.torneosService.filtrar(
       this.nombreTorneo,
       this.categoriaSeleccionada,
       this.sedeSeleccionada,
       this.pageSize,
-      offset
+      offset,
+      this.estadoSeleccionado
     );
 
     resultado$.subscribe({
@@ -101,8 +170,15 @@ export class TorneosPageComponent implements OnInit {
         this.torneos = response.data;
         this.total.set(response.total);
         this.currentPage.set(page);
+
+        this.loading.set(false);
       },
-      error: (e) => console.error(e)
+      error: (e) => {
+        console.error(e); 
+        
+        this.errorCarga.set(e.error?.error ?? 'No pudimos cargar los torneos. Intentá de nuevo.');
+        this.loading.set(false);
+      }
     });
   }
 
@@ -110,9 +186,28 @@ export class TorneosPageComponent implements OnInit {
     this.torneosService.getSedes().subscribe({
       next: (data) => {
         this.sedes = data;
+        this.erroresAuxiliares.delete('sedes');
+        this.actualizarErrorAuxiliares();
       },
       error: (e) => {
         console.error(e);
+        this.erroresAuxiliares.add('sedes');
+        this.actualizarErrorAuxiliares();
+      }
+    });
+  }
+
+  cargarCategorias(): void {
+    this.categoriasService.getAll().subscribe({
+      next: (data) => {
+        this.categorias = data;
+        this.erroresAuxiliares.delete('categorias');
+        this.actualizarErrorAuxiliares();
+      },
+      error: (e) => {
+        console.error(e);
+        this.erroresAuxiliares.add('categorias');
+        this.actualizarErrorAuxiliares();
       }
     });
   }
@@ -120,16 +215,7 @@ export class TorneosPageComponent implements OnInit {
   ngOnInit(): void {
     this.cargarTorneos();
     this.cargarSedes();
-
-    this.categoriasService.getAll().subscribe({
-      next: (data) => {
-        this.categorias = data;
-        // console.log(this.categorias);
-      },
-      error: (e) => {
-        console.error(e);
-      }
-    });
+    this.cargarCategorias();
   }
 
   obtenerTorneoPorId(id: number) {
@@ -146,6 +232,7 @@ export class TorneosPageComponent implements OnInit {
       },
       error: (e) => {
         console.error(e);
+        this.mostrarFeedback('error', e.error?.error ?? 'No pudimos cargar los datos del torneo.');
       }
     });
   }
@@ -167,6 +254,7 @@ export class TorneosPageComponent implements OnInit {
       },
       error: (e) => {
         console.error(e);
+        this.mostrarFeedback('error', e.error?.error ?? 'No pudimos cargar la lista de inscriptos.');
       }
     });
   }
@@ -178,6 +266,7 @@ export class TorneosPageComponent implements OnInit {
       },
       error: (e) => {
         console.error(e);
+        this.mostrarFeedback('error', e.error?.error ?? 'No pudimos cargar los partidos de este torneo.');
       }
     });
   }
@@ -189,18 +278,28 @@ export class TorneosPageComponent implements OnInit {
   }
 
   seleccionarTorneo(torneo: Torneo): void {
-    if (!this.esMiTorneo(torneo)) { return; }
+    const esPropio = this.esMiTorneo(torneo);
+    this.modalSoloLectura = !esPropio;
 
-    this.verSoloMisTorneos = true;
-    
-    this.cargarTorneos(1);
+    this.torneoSeleccionado = {
+      ...torneo,
+      fechaInicio: torneo.fechaInicio.split('T')[0],
+      fechaFin: torneo.fechaFin.split('T')[0]
+    };
 
-    this.obtenerTorneo(torneo.id_torneo);
-    this.torneoEditorHabilitado = true;
+    this.toggleEditorTorneo(true);
+    this.obtenerTorneoPorId(torneo.id_torneo);
+    this.obtenerPartidosDelTorneo(torneo.id_torneo);
+
+    if (esPropio) {
+      this.obtenerJugadoresInscriptos(torneo.id_torneo);
+    } else {
+      this.jugadoresInscriptos = [];
+    }
   }
 
   guardarCambios(t: Torneo): void {
-    const torneoMod: TorneoAlta = {
+    const torneoMod: TorneoEdicion = {
       id_categoria: t.id_categoria,
       nombre: t.nombre,
       ubicacion: t.ubicacion,
@@ -214,9 +313,11 @@ export class TorneosPageComponent implements OnInit {
       next: () => {
         this.refrescarTorneoActual();
         this.cargarSedes();
+        this.mostrarFeedback('success', 'Los cambios del torneo se guardaron.');
       },
       error: (e) => {
         console.error(e);
+        this.mostrarFeedback('error', e.error?.error ?? 'No pudimos guardar los cambios. Revisá los datos e intentá de nuevo.');
       }
     });
   }
@@ -228,9 +329,12 @@ export class TorneosPageComponent implements OnInit {
     }).subscribe({
       next: () => {
         console.log('Inscripción exitosa');
+        this.misInscripcionesRefresh++;
+        this.mostrarFeedback('success', 'Te inscribiste al torneo.');
       },
       error: (e) => {
         console.error(e);
+        this.mostrarFeedback('error', e.error?.error ?? 'No pudimos completar la inscripción. Intentá de nuevo.');
       }
     });
   }
@@ -239,19 +343,31 @@ export class TorneosPageComponent implements OnInit {
     this.inscripcionesService.remove(idInscripcion).subscribe({
       next: () => {
         this.refrescarTorneoActual();
+        this.mostrarFeedback('success', 'Se eliminó la inscripción.');
       },
       error: (e) => {
         console.error(e);
+        this.mostrarFeedback('error', e.error?.error ?? 'No pudimos eliminar la inscripción. Intentá de nuevo.');
       }
     });
   }
 
   crearTorneo(torneo: TorneoAlta): void {
+    this.errorAlta.set(null);
+    this.guardandoTorneo.set(true);
+
     this.torneosService.create(torneo).subscribe({
         next: () => {
+          this.guardandoTorneo.set(false);
           this.cargarTorneos();
           this.cargarSedes();
+          this.mostrarFeedback('success', 'El torneo se creó correctamente.');
           this.toggleMenuTorneos();
+        },
+        error: (e) => {
+          console.error(e);
+          this.guardandoTorneo.set(false);
+          this.errorAlta.set(e.error?.error ?? 'No pudimos crear el torneo. Revisá tu conexión e intentá de nuevo.');
         }
       });
   }
@@ -261,11 +377,11 @@ export class TorneosPageComponent implements OnInit {
       next: () => {
         this.cargarTorneos();
         this.cargarSedes();
-
-        console.log('Torneo eliminado');
+        this.mostrarFeedback('success', 'El torneo se eliminó correctamente.');
       },
       error: (e) => {
         console.error(e);
+        this.mostrarFeedback('error', e.error?.error ?? 'No pudimos eliminar el torneo. Intentá de nuevo.');
       }
     });
   }
@@ -283,9 +399,11 @@ export class TorneosPageComponent implements OnInit {
         }
 
         this.obtenerPartidosDelTorneo(idTorneo);
+        this.mostrarFeedback('success', 'Se generó el sorteo del torneo.');
       },
       error: (e) => {
-        alert(e.error?.error ?? 'No se pudo generar el sorteo');
+        console.error(e);
+        this.mostrarFeedback('error', e.error?.error ?? 'No se pudo generar el sorteo. Intentá de nuevo.');
       }
     });
   }
@@ -298,12 +416,23 @@ export class TorneosPageComponent implements OnInit {
       },
       error: (e) => {
         console.error(e);
+        this.mostrarFeedback('error', e.error?.error ?? 'No pudimos cargar la categoría de este torneo.');
       }
     });
   }
 
   nombreCategoriaPorId(idCategoria: number): string {
     return this.categorias.find(c => c.id_categoria === idCategoria)?.nombre ?? 'Categoría no disponible';
+  }
+
+  etiquetaEstadoTorneo(estado: Torneo['estado']): string {
+    switch (estado) {
+      case 'inscripcion_abierta': return 'Inscripciones abiertas';
+      case 'en_curso': return 'En juego';
+      case 'finalizado': return 'Torneo finalizado';
+    }
+
+    return 'Estado no disponible';
   }
 
   refrescarTorneoActual(): void {
@@ -315,16 +444,23 @@ export class TorneosPageComponent implements OnInit {
     this.obtenerJugadoresInscriptos(id);
     this.obtenerPartidosDelTorneo(id);
 
-    this.categoriasService.getAll().subscribe({
-      next: (data) => {
-        this.categorias = data;
-      }
-    });
+    this.cargarCategorias();
   }
 
 
   toggleMenuAltaTorneo(): void {
+    this.errorAlta.set(null);
+    this.guardandoTorneo.set(false);
     this.menu = 1;
+  }
+
+  abrirAltaCategoria(): void {
+    if (!this.soyOrganizador()) return;
+    void this.router.navigate(['/categorias']);
+  }
+
+  abrirPaginaClimatica(): void {
+    this.router.navigate(['/weather']);
   }
 
   toggleMenuTorneos(): void {
@@ -332,14 +468,37 @@ export class TorneosPageComponent implements OnInit {
   }
 
   toggleEditorTorneo(value: boolean): void {
-    this.torneoEditorHabilitado = value;
+    if (value && !this.torneoEditorHabilitado) {
+      this.overflowAnterior = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
 
-    this.verSoloMisTorneos = !this.verSoloMisTorneos;
-    this.cargarTorneos(1);
+    } else if (!value && this.torneoEditorHabilitado) {
+      document.body.style.overflow = this.overflowAnterior ?? '';
+      this.overflowAnterior = null;
+    }
+
+    this.torneoEditorHabilitado = value;
+  }
+
+  @HostListener('document:keydown.escape')
+  cerrarEditorConEscape(): void {
+    if (this.torneoEditorHabilitado) {
+      this.toggleEditorTorneo(false);
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.overflowAnterior !== null) {
+      document.body.style.overflow = this.overflowAnterior;
+    }
   }
 
   soyJugador(): boolean {
     return this.authService.esJugador();
+  }
+
+  soyOrganizador(): boolean {
+    return this.authService.esOrganizador();
   }
 
   cambiarPagina(page: number): void {
@@ -360,6 +519,14 @@ export class TorneosPageComponent implements OnInit {
 
     if (final.length === 1 && final[0].ganador !== null) {
       this.obtenerTorneoPorId(this.torneoSeleccionado.id_torneo);
+    }
+  }
+
+  reintentarCarga(): void {
+    if (this.modoConsulta === 'filtro') {
+      this.cargarTorneosFiltrados(this.paginaSolicitada);
+    } else {
+      this.cargarTorneos(this.paginaSolicitada);
     }
   }
 }

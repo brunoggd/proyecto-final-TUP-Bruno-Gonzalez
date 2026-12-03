@@ -4,6 +4,7 @@ import { createPairs, type JugadorInscripto } from "../helpers/createPairs";
 import { shuffle } from "../helpers/shuffle";
 
 export type EstadoTorneo = 'inscripcion_abierta' | 'en_curso' | 'finalizado';
+export type FormatoSets = 3 | 5;
 
 export interface Torneo {
     id_torneo: number;
@@ -16,6 +17,8 @@ export interface Torneo {
     montoPremio: number;
     fechaInicio: Date;
     fechaFin: Date;
+    puntos_otorgados: boolean;
+    formato_sets: FormatoSets;
 }
 
 export interface TorneoCreateInput {
@@ -24,6 +27,7 @@ export interface TorneoCreateInput {
     nombre: string;
     ubicacion: string;
     jugadores: number;
+    formato_sets: FormatoSets;
     montoPremio: number;
     fechaInicio: string;
     fechaFin: string;
@@ -84,7 +88,7 @@ export const torneoModel = {
         return rows[0] ?? null;
     },
 
-    async filter(nombre?: string, categoria?: string, sede?: string, limit = 10, offset = 0, idCreador?: number): Promise<PaginatedResult<Torneo>> {
+    async filter(nombre?: string, categoria?: string, sede?: string, limit = 10, offset = 0, idCreador?: number, estado?: EstadoTorneo): Promise<PaginatedResult<Torneo>> {
         let consulta = `FROM torneos t LEFT JOIN categorias c ON c.id_categoria = t.id_categoria WHERE 1 = 1`;
 
         const params: (string | number)[] = [];
@@ -102,6 +106,11 @@ export const torneoModel = {
         if (sede) {
             consulta += ` AND t.ubicacion = ?`;
             params.push(sede);
+        }
+
+        if (estado) {
+            consulta += ` AND t.estado = ?`;
+            params.push(estado);
         }
 
         if (idCreador !== undefined) {
@@ -135,7 +144,21 @@ export const torneoModel = {
 
     async create(data: TorneoCreateInput): Promise<Torneo> {
         const [result] = await pool.query<ResultSetHeader>(
-            `INSERT INTO torneos (id_creador, id_categoria, nombre, ubicacion, jugadores, montoPremio, fechaInicio, fechaFin) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            `
+            INSERT INTO torneos
+            (
+                id_creador,
+                id_categoria,
+                nombre,
+                ubicacion,
+                jugadores,
+                montoPremio,
+                fechaInicio,
+                fechaFin,
+                formato_sets
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `,
             [
                 data.id_creador,
                 data.id_categoria,
@@ -144,7 +167,8 @@ export const torneoModel = {
                 data.jugadores,
                 data.montoPremio,
                 data.fechaInicio,
-                data.fechaFin
+                data.fechaFin,
+                data.formato_sets
             ]
         );
 
@@ -154,7 +178,7 @@ export const torneoModel = {
         );
 
         if (!rows[0]) {
-            throw new Error('TORNEO_NO_ENCONTRADO_DESPUES_DE_CREAR');
+            throw new Error('No se pudo recuperar el torneo recién creado');
         }
 
         return rows[0];
@@ -257,14 +281,14 @@ export const torneoModel = {
         }
     },
 
-    async update(id: number, data: TorneoInput): Promise<'TORNEO_NO_ENCONTRADO' | 'CAPACIDAD_BLOQUEADA' | 'TORNEO_ACTUALIZADO'> {
+    async update(id: number, data: TorneoInput): Promise<'TORNEO_NO_ENCONTRADO' | 'CAPACIDAD_BLOQUEADA' | 'CATEGORIA_BLOQUEADA' | 'TORNEO_ACTUALIZADO'> {
         const connection = await pool.getConnection();
 
         try {
             await connection.beginTransaction();
 
             const [torneos] = await connection.query<RowDataPacket[]>(
-                `SELECT jugadores FROM torneos WHERE id_torneo = ? FOR UPDATE`,
+                `SELECT jugadores, id_categoria, estado FROM torneos WHERE id_torneo = ? FOR UPDATE`,
                 [id]
             );
 
@@ -280,6 +304,15 @@ export const torneoModel = {
 
             const yaHayInscriptos = Number(inscripciones[0].total) > 0;
             const cambioElCupo = Number(data.jugadores) !== Number(torneos[0].jugadores);
+            const cambioCategoria = Number(data.id_categoria) !== Number(torneos[0].id_categoria);
+
+            if (
+                cambioCategoria &&
+                (torneos[0].estado !== 'inscripcion_abierta' || yaHayInscriptos)
+            ) {
+                await connection.rollback();
+                return 'CATEGORIA_BLOQUEADA';
+            }
 
             if (yaHayInscriptos && cambioElCupo) {
                 await connection.rollback();

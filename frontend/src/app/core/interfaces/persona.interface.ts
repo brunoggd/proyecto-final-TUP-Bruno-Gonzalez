@@ -10,3 +10,10 @@ export interface Persona {
     torneosGanados: number;
     rol: string;
 }
+
+export interface PerfilPersona {
+    id_persona: number;
+    nombre: string;
+    apellido: string;
+    fecha_nacimiento: string;
+}

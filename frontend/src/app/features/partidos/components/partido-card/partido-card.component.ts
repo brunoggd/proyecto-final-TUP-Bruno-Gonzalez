@@ -14,6 +14,8 @@ export class PartidoCardComponent implements OnInit {
   @Input() idPartido!: number;
   @Input() seleccionado = false;
 
+  @Input() soloLectura = false;
+
   @Output() seleccionar = new EventEmitter<number>();
 
   sets: SetPartido[] = [];

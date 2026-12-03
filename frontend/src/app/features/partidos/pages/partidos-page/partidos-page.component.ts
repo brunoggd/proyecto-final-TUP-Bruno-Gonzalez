@@ -15,6 +15,8 @@ export class PartidosPageComponent {
   @Input() fechaFinTorneo!: string;
   @Input() idTorneo!: number;
 
+  @Input() soloLectura = false;
+
   @Output() partidosActualizados = new EventEmitter<PartidoDTO[]>();
 
   partidoSeleccionado: PartidoDTO | null = null;
