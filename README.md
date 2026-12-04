@@ -42,25 +42,11 @@ horarios por una aplicación centralizada.
 
 ## 👥 Roles del sistema
 
-  -----------------------------------------------------------------------
-  Rol                                 Funcionalidades
-  ----------------------------------- -----------------------------------
-  **Organizador**                     Crear y administrar sus torneos,
-                                      gestionar participantes, iniciar
-                                      competencias, generar sorteos y
-                                      registrar resultados.
-
-  **Jugador**                         Consultar torneos disponibles,
-                                      inscribirse o darse de baja
-                                      mientras las inscripciones estén
-                                      abiertas y seguir el desarrollo de
-                                      las competencias.
-
-  **Espectador**                      Consultar torneos en curso, cuadros
-                                      de enfrentamientos, partidos y
-                                      resultados sin realizar
-                                      modificaciones.
-  -----------------------------------------------------------------------
+| Rol | Funcionalidades |
+|---|---|
+| **Organizador** | Crear y administrar sus torneos, gestionar participantes, iniciar competencias, generar sorteos y registrar resultados. |
+| **Jugador** | Consultar torneos disponibles, inscribirse o darse de baja mientras las inscripciones estén abiertas y seguir el desarrollo de las competencias. |
+| **Espectador** | Consultar torneos en curso, cuadros de enfrentamientos, partidos y resultados sin realizar modificaciones. |
 
 Cada cuenta tiene un único rol, seleccionado durante el registro.
 
