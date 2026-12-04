@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, inject, Input, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
 import { Torneo } from '../../../../core/interfaces/torneo.interface';
 import { AuthService } from '../../../../core/services/auth.service';
 

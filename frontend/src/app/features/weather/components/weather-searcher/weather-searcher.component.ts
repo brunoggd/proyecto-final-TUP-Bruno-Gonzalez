@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, signal, ViewChild } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { WeatherService } from '../../../../core/services/weather.service';
 import { WeatherInfo } from '../../../../core/interfaces/weather-info.interface';
 import { Router } from '@angular/router';

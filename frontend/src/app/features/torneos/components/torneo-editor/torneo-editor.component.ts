@@ -3,7 +3,6 @@ import { Torneo } from '../../../../core/interfaces/torneo.interface';
 import { CampoEditado } from '../../../../core/interfaces/campo-editado.interface';
 import { JugadorInscripto } from '../../../../core/interfaces/jugador-inscripto';
 import { PartidoDTO } from '../../../../core/interfaces/partido-dto.interface';
-import { NombreCategoria } from '../../../../core/interfaces/nombre-categoria.interface';
 import { Categoria } from '../../../../core/interfaces/categoria.interface';
 
 @Component({

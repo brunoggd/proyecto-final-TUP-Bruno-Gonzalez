@@ -1,6 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CampoEditado, CampoTorneoEditable } from '../../../../core/interfaces/campo-editado.interface';
-import { NombreCategoria } from '../../../../core/interfaces/nombre-categoria.interface';
 import { Categoria } from '../../../../core/interfaces/categoria.interface';
 
 @Component({
