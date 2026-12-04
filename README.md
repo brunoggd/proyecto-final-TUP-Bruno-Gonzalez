@@ -256,11 +256,11 @@ contenedores del frontend, backend y base de datos.
 
 Una vez iniciados los servicios, la aplicación estará disponible en:
 
-  Servicio                   Dirección
-  -------------------------- ------------------------------
-  Frontend                   http://localhost:8080
-  Backend                    http://localhost:3000
-  Health check del backend   http://localhost:3000/health
+| Servicio | Dirección |
+|---|---|
+| Frontend | http://localhost:8080 |
+| Backend | http://localhost:3000 |
+| Health check del backend | http://localhost:3000/health |
 
 ### 5. Verificar el estado de los contenedores
 
@@ -296,13 +296,13 @@ scripts después de esa inicialización, deben ejecutarse manualmente.
 Es posible conectarse al servidor MySQL del contenedor mediante
 herramientas como MySQL Workbench, utilizando los siguientes parámetros:
 
-  Parámetro       Valor
-  --------------- ------------------------------
-  Host            `127.0.0.1`
-  Puerto          `3307`
-  Usuario         El definido en `DB_USER`
-  Contraseña      La definida en `DB_PASSWORD`
-  Base de datos   `gestorTorneosDeTenis`
+| Parámetro | Valor |
+|---|---|
+| Host | `127.0.0.1` |
+| Puerto | `3307` |
+| Usuario | El definido en `DB_USER` |
+| Contraseña | La definida en `DB_PASSWORD` |
+| Base de datos | `gestorTorneosDeTenis` |
 
 ## 🎯 Objetivo del proyecto
 
