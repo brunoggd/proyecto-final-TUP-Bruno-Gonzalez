@@ -52,7 +52,7 @@
 
 21- Agregar el balanceo de modelos a la documentación 🟥
 
-22- Dockerizar 🟥
+22- Dockerizar 🟥 -> PROXIMA A REALIZAR
 
 23- Meterlo a un servidor y que funcione 🟥
 
@@ -65,3 +65,15 @@
 2- Si no hay torneos no hay categorías, encontrar una forma de que las categorías existan sin depender de torneos ✓
 
 3- Si en el editor de torneos filtro los torneos MIOS se añade una página vacía. ✓
+
+--- COSAS A ELIMINAR (O QUE TIENEN CHANCE DE IRSE) ---
+
+[ npm run knip ] y [ npx tsc --noEmit ] para ejecutar búsquedas, tanto en el frontend como en el backend, MIRAR ATENTAMENTE PARA NO BORRAR ALGO NECESARIO
+
+1- Models, controllers y routes de roles, porque creería que no se necesitan.
+
+2- Models, controllers y routes de participaciones, porque se generan automáticamente y no deben poder borrarse y actualizarse de la manera básica.
+
+3- Service de roles a falta de uso, lo mismo para participaciones
+
+4- Interfaces de participaciones

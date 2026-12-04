@@ -1,5 +1,5 @@
 import type { RowDataPacket, ResultSetHeader } from "mysql2/promise";
-import { pool } from "../config/db";
+import { db } from "../config/db";
 
 export interface Inscripcion {
     id_inscripcion: number;
@@ -25,21 +25,21 @@ interface InscripcionConTorneoRow extends RowDataPacket, InscripcionConTorneo {}
 
 export const inscripcionModel = {
     async findAll(): Promise<Inscripcion[]> {
-        const [rows] = await pool.query<InscripcionRow[]>(
+        const [rows] = await db.query<InscripcionRow[]>(
             'SELECT id_inscripcion, id_persona, id_torneo FROM inscripciones'
         );
         return rows;
     },
 
     async findById(id: number): Promise<Inscripcion | null> {
-        const [rows] = await pool.query<InscripcionRow[]>(
+        const [rows] = await db.query<InscripcionRow[]>(
             'SELECT id_inscripcion, id_persona, id_torneo FROM inscripciones WHERE id_inscripcion = ?', [id]
         );
         return rows[0] ?? null;
     },
 
     async findByPlayer(idPersona: number, limit: number, offset: number): Promise<{ data: InscripcionConTorneo[]; total: number }> {
-        const [rows] = await pool.query<InscripcionConTorneoRow[]>(
+        const [rows] = await db.query<InscripcionConTorneoRow[]>(
             `SELECT
                 i.id_inscripcion,
                 t.id_torneo,
@@ -64,7 +64,7 @@ export const inscripcionModel = {
             [idPersona, limit, offset]
         );
 
-        const [countRows] = await pool.query<RowDataPacket[]>(
+        const [countRows] = await db.query<RowDataPacket[]>(
             `SELECT COUNT(*) AS total FROM inscripciones WHERE id_persona = ?`, [idPersona]
         );
 
@@ -80,7 +80,7 @@ export const inscripcionModel = {
     },
 
     async exists(idPersona: number, idTorneo: number): Promise<boolean> {
-        const [rows] = await pool.query<RowDataPacket[]>(
+        const [rows] = await db.query<RowDataPacket[]>(
             `SELECT 1
             FROM inscripciones
             WHERE id_persona = ?
@@ -96,7 +96,7 @@ export const inscripcionModel = {
     },
 
     async createIfAvailable(idPersona: number, idTorneo: number): Promise<Inscripcion> {
-        const connection = await pool.getConnection();
+        const connection = await db.getConnection();
 
         try {
             await connection.beginTransaction();
@@ -187,7 +187,7 @@ export const inscripcionModel = {
 
     async removeIfRegistrationOpen(idInscripcion: number, idPersona: number, rol: string
     ): Promise<| 'NO_ENCONTRADO' | 'NO_AUTORIZADO' | 'INSCRIPCION_CERRADA' | 'INSCRIPCION_ELIMINADA'> {
-        const connection = await pool.getConnection();
+        const connection = await db.getConnection();
 
         try {
             await connection.beginTransaction();

@@ -1,5 +1,5 @@
 import type { RowDataPacket, ResultSetHeader, PoolConnection } from "mysql2/promise";
-import { pool } from "../config/db";
+import { db } from "../config/db";
 import { determinarGanadorPartido } from "../helpers/determinarGanadorPartido";
 
 export interface Partido {
@@ -209,12 +209,12 @@ async function otorgarPuntosDelTorneo(connection: PoolConnection, idTorneo: numb
 
 export const partidoModel = {
     async findAll(): Promise<Partido[]> {
-        const [rows] = await pool.query<PartidoRow[]>('SELECT * FROM partidos');
+        const [rows] = await db.query<PartidoRow[]>('SELECT * FROM partidos');
         return rows;
     },
 
     async findById(id: number): Promise<Partido | null> {
-        const [rows] = await pool.query<PartidoRow[]>(
+        const [rows] = await db.query<PartidoRow[]>(
                 'SELECT * FROM partidos WHERE id_partido = ?',
                 [id]
             );
@@ -223,7 +223,7 @@ export const partidoModel = {
     },
 
     async create(data: PartidoInput): Promise<Partido> {
-        const [result] = await pool.query<ResultSetHeader>(
+        const [result] = await db.query<ResultSetHeader>(
             `INSERT INTO partidos (
                 id_torneo,
                 ganador,
@@ -249,7 +249,7 @@ export const partidoModel = {
     },
 
     async updateSchedule(id: number, fecha: string, hora: string): Promise<boolean> {
-        const [result] = await pool.query<ResultSetHeader>(
+        const [result] = await db.query<ResultSetHeader>(
             `UPDATE partidos SET fecha = ?, hora = ? WHERE id_partido = ?`, [fecha, hora, id]
         );
 
@@ -257,7 +257,7 @@ export const partidoModel = {
     },
 
     async findTournamentDateRangeByMatch(idPartido: number): Promise<{ fechaInicio: string; fechaFin: string } | null> {
-        const [rows] = await pool.query<RowDataPacket[]>(
+        const [rows] = await db.query<RowDataPacket[]>(
             `SELECT
                 DATE_FORMAT(t.fechaInicio, '%Y-%m-%d') AS fechaInicio,
                 DATE_FORMAT(t.fechaFin, '%Y-%m-%d') AS fechaFin
@@ -272,7 +272,7 @@ export const partidoModel = {
     },
 
     async findSetsByMatch(id: number): Promise<SetPartido[]> {
-        const [rows] = await pool.query<SetPartidoRow[]>(
+        const [rows] = await db.query<SetPartidoRow[]>(
             `SELECT
                 id_set,
                 numero_set,
@@ -288,7 +288,7 @@ export const partidoModel = {
     },
 
     async findMatchWithPlayers(id: number): Promise<PartidoDetalle | null> {
-        const [rows] = await pool.query<PartidoDetalleRow[]>(
+        const [rows] = await db.query<PartidoDetalleRow[]>(
             `SELECT
             pa.id_partido,
             pa.id_torneo,
@@ -317,7 +317,7 @@ export const partidoModel = {
     },
 
     async updateSets(idPartido: number, sets: SetPartido[]): Promise<UpdateSetsResult> {
-        const connection = await pool.getConnection();
+        const connection = await db.getConnection();
 
         try {
             await connection.beginTransaction();
@@ -507,7 +507,7 @@ export const partidoModel = {
     },
 
     async createSet(idPartido: number): Promise<'PARTIDO_NO_ENCONTRADO' | 'RONDA_CERRADA' | 'SET_CREADO' | 'LIMITE_SETS_ALCANZADO' | 'PARTIDO_YA_RESUELTO' | 'TORNEO_FINALIZADO'> {
-        const connection = await pool.getConnection();
+        const connection = await db.getConnection();
 
         try {
             await connection.beginTransaction();
@@ -569,7 +569,7 @@ export const partidoModel = {
     },
 
     async removeSet(idSet: number): Promise<'SET_NO_ENCONTRADO' | 'RONDA_CERRADA' | 'SET_ELIMINADO' | 'TORNEO_FINALIZADO'> {
-        const connection = await pool.getConnection();
+        const connection = await db.getConnection();
 
         try {
             await connection.beginTransaction();

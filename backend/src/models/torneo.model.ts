@@ -1,5 +1,5 @@
 import type { RowDataPacket, ResultSetHeader } from "mysql2/promise";
-import { pool } from "../config/db";
+import { db } from "../config/db";
 import { createPairs, type JugadorInscripto } from "../helpers/createPairs";
 import { shuffle } from "../helpers/shuffle";
 
@@ -64,12 +64,12 @@ interface JugadorInscriptoRow extends RowDataPacket, JugadorInscripto {}
 
 export const torneoModel = {
     async findAll(limit: number, offset: number): Promise<PaginatedResult<Torneo>> {
-        const [rows] = await pool.query<TorneoRow[]>(
+        const [rows] = await db.query<TorneoRow[]>(
             `SELECT * FROM torneos ORDER BY id_torneo LIMIT ? OFFSET ?`,
             [limit, offset]
         );
 
-        const [countRows] = await pool.query<RowDataPacket[]>(
+        const [countRows] = await db.query<RowDataPacket[]>(
             `SELECT COUNT(*) AS total FROM torneos`
         );
 
@@ -80,7 +80,7 @@ export const torneoModel = {
     },
 
     async findById(id: number): Promise<Torneo | null> {
-        const [rows] = await pool.query<TorneoRow[]>(
+        const [rows] = await db.query<TorneoRow[]>(
             `SELECT * FROM torneos WHERE id_torneo = ?`,
             [id]
         );
@@ -118,12 +118,12 @@ export const torneoModel = {
             params.push(idCreador);
         }
 
-        const [rows] = await pool.query<TorneoRow[]>(
+        const [rows] = await db.query<TorneoRow[]>(
             `SELECT t.* ${consulta} ORDER BY t.id_torneo LIMIT ? OFFSET ?`,
             [...params, limit, offset]
         );
 
-        const [countRows] = await pool.query<RowDataPacket[]>(
+        const [countRows] = await db.query<RowDataPacket[]>(
             `SELECT COUNT(*) AS total ${consulta}`,
             params
         );
@@ -135,7 +135,7 @@ export const torneoModel = {
     },
 
     async getLocations(): Promise<SedeTorneo[]> {
-        const [rows] = await pool.query<SedeTorneoRow[]>(
+        const [rows] = await db.query<SedeTorneoRow[]>(
             `SELECT DISTINCT ubicacion FROM torneos`
         );
 
@@ -143,7 +143,7 @@ export const torneoModel = {
     },
 
     async create(data: TorneoCreateInput): Promise<Torneo> {
-        const [result] = await pool.query<ResultSetHeader>(
+        const [result] = await db.query<ResultSetHeader>(
             `
             INSERT INTO torneos
             (
@@ -172,7 +172,7 @@ export const torneoModel = {
             ]
         );
 
-        const [rows] = await pool.query<TorneoRow[]>(
+        const [rows] = await db.query<TorneoRow[]>(
             `SELECT * FROM torneos WHERE id_torneo = ?`,
             [result.insertId]
         );
@@ -186,7 +186,7 @@ export const torneoModel = {
 
     async generarSorteo(idTorneo: number
     ): Promise<| { estado: 'TORNEO_NO_ENCONTRADO' } | { estado: 'SORTEO_YA_GENERADO' } | { estado: 'INSCRIPTOS_INSUFICIENTES'; inscriptos: number; capacidad: number } | { estado: 'SORTEO_GENERADO'; partidos: number }> {
-        const connection = await pool.getConnection();
+        const connection = await db.getConnection();
 
         try {
             await connection.beginTransaction();
@@ -282,7 +282,7 @@ export const torneoModel = {
     },
 
     async update(id: number, data: TorneoInput): Promise<'TORNEO_NO_ENCONTRADO' | 'CAPACIDAD_BLOQUEADA' | 'CATEGORIA_BLOQUEADA' | 'TORNEO_ACTUALIZADO'> {
-        const connection = await pool.getConnection();
+        const connection = await db.getConnection();
 
         try {
             await connection.beginTransaction();
@@ -347,7 +347,7 @@ export const torneoModel = {
     },
 
     async remove(id: number): Promise<boolean> {
-        const [result] = await pool.query<ResultSetHeader>(
+        const [result] = await db.query<ResultSetHeader>(
             `DELETE FROM torneos WHERE id_torneo = ?`,
             [id]
         );
@@ -356,7 +356,7 @@ export const torneoModel = {
     },
 
     async findPlayersByTournament(id: number) {
-        const [rows] = await pool.query(
+        const [rows] = await db.query(
             `SELECT
                 i.id_inscripcion,
                 p.id_persona,
@@ -373,7 +373,7 @@ export const torneoModel = {
     },
 
     async findMatchesByTournament(id: number) {
-        const [rows] = await pool.query(
+        const [rows] = await db.query(
             `SELECT
                 pa.id_partido,
                 pa.fecha,
@@ -408,11 +408,11 @@ export const torneoModel = {
     },
 
     async findByCreator(idCreador: number, limit = 10, offset = 0): Promise<PaginatedResult<Torneo>> {
-        const [rows] = await pool.query<TorneoRow[]>(
+        const [rows] = await db.query<TorneoRow[]>(
             `SELECT * FROM torneos WHERE id_creador = ? ORDER BY id_torneo LIMIT ? OFFSET ?`, [idCreador, limit, offset]
         );
 
-        const [countRows] = await pool.query<RowDataPacket[]>(
+        const [countRows] = await db.query<RowDataPacket[]>(
             `SELECT COUNT(*) AS total FROM torneos WHERE id_creador = ?`, [idCreador]
         );
 

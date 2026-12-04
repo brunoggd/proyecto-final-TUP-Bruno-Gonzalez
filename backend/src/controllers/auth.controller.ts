@@ -4,7 +4,7 @@ import bcrypt from 'bcrypt';
 import type { Request, Response } from "express";
 
 import { personaModel } from "../models/persona.model";
-import { pool } from '../config/db';
+import { db } from '../config/db';
 
 export async function register(req: Request, res: Response) {
     const {nombre, apellido, contrasena, email, fecha_nacimiento, rol} = req.body;
@@ -29,7 +29,7 @@ export async function register(req: Request, res: Response) {
 
     const persona = await personaModel.create(personaData);
 
-    await pool.query(
+    await db.query(
         `INSERT INTO roles(nombre, id_persona) VALUES(?, ?)`, [rol, persona.id_persona]
     );
 

@@ -59,3 +59,21 @@ Comprobaciones
 - Rol de usuario: Cada cuenta tiene un único rol —organizador, jugador o espectador— seleccionado durante el registro. Una vez creada la cuenta, el rol no se puede modificar. Para usar otro rol, la persona debe crear una cuenta nueva. Esta restricción mantiene coherentes los permisos y los datos asociados a cada cuenta, como los torneos creados por organizadores o las inscripciones de jugadores.
 
 victorias × puntos_por_victoria + bono por su mejor resultado
+
+INSERT INTO inscripciones (id_persona, id_torneo)
+VALUES
+(1,10),
+(2,10),
+(4,10),
+(5,10),
+(6,10),
+(7,10),
+(8,10),
+(9,10),
+(10,10),
+(11,10),
+(12,10),
+(13,10),
+(14,10),
+(15,10),
+(16,10);

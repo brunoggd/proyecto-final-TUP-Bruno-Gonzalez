@@ -1,5 +1,5 @@
 import type { RowDataPacket, ResultSetHeader } from "mysql2/promise";
-import { pool } from "../config/db";
+import { db } from "../config/db";
 
 export interface Categoria {
     id_categoria: number;
@@ -23,26 +23,26 @@ interface NombreCategoriaRow extends RowDataPacket, NombreCategoria {};
 
 export const categoriaModel = {
     async findAll(): Promise<Categoria[]> {
-        const [rows] = await pool.query<CategoriaRow[]>(
+        const [rows] = await db.query<CategoriaRow[]>(
             'SELECT * FROM categorias'
         );
         return rows;
     },
 
     async getNames(): Promise<NombreCategoria[]> {
-        const [rows] = await pool.query<NombreCategoriaRow[]>('SELECT DISTINCT nombre FROM categorias');
+        const [rows] = await db.query<NombreCategoriaRow[]>('SELECT DISTINCT nombre FROM categorias');
         return rows;
     },
 
     async findById(id: number): Promise<Categoria | null> {
-        const [rows] = await pool.query<CategoriaRow[]>(
+        const [rows] = await db.query<CategoriaRow[]>(
             'SELECT * FROM categorias WHERE id_categoria = ?', [id]
         );
         return rows[0] ?? null;
     },
 
     async create(data: CategoriaInput): Promise<Categoria> {
-        const [result] = await pool.query<ResultSetHeader>(
+        const [result] = await db.query<ResultSetHeader>(
             'INSERT INTO categorias(nombre, puntos_minimos, puntos_maximos, puntos_por_victoria, bono_semifinalista, bono_finalista, bono_campeon) VALUES(?, ?, ?, ?, ?, ?, ?)', 
             [
                 data.nombre, 
@@ -61,7 +61,7 @@ export const categoriaModel = {
     },
 
     async update(id: number, data: CategoriaInput): Promise<boolean> {
-        const connection = await pool.getConnection();
+        const connection = await db.getConnection();
 
         try {
             await connection.beginTransaction();
@@ -109,14 +109,14 @@ export const categoriaModel = {
     },
 
     async remove(id: number): Promise<boolean> {
-        const [result] = await pool.query<ResultSetHeader>(
+        const [result] = await db.query<ResultSetHeader>(
             'DELETE FROM categorias WHERE id_categoria = ?', [id]
         );
         return result.affectedRows > 0;
     },
 
     async findByTournament(idTorneo: number): Promise<Categoria | null> {
-        const [rows] = await pool.query<CategoriaRow[]>(
+        const [rows] = await db.query<CategoriaRow[]>(
                 `SELECT
                     c.*
                 FROM categorias c

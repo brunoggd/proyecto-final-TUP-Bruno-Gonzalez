@@ -1,5 +1,5 @@
 import type { RowDataPacket, ResultSetHeader } from "mysql2/promise";
-import { pool } from "../config/db";
+import { db } from "../config/db";
 
 export interface Persona {
     id_persona: number;
@@ -31,14 +31,14 @@ interface PerfilPersonaRow extends RowDataPacket, PerfilPersona {};
 
 export const personaModel = {
     async findAll(): Promise<Persona[]> {
-        const [rows] = await pool.query<PersonaRow[]>(
+        const [rows] = await db.query<PersonaRow[]>(
             'SELECT p.*, r.nombre AS rol FROM personas p LEFT JOIN roles r ON p.id_persona = r.id_persona'
         );
         return rows;
     },
 
     async findById(id: number): Promise<Persona | null> {
-        const [rows] = await pool.query<PersonaRow[]>(
+        const [rows] = await db.query<PersonaRow[]>(
             'SELECT p.*, r.nombre AS rol FROM personas p LEFT JOIN roles r ON p.id_persona = r.id_persona WHERE p.id_persona = ?', 
             [id]
         );
@@ -46,20 +46,20 @@ export const personaModel = {
     },
 
     async findPerfilById(id: number): Promise<PerfilPersona | null> {
-        const [rows] = await pool.query<PerfilPersonaRow[]>(
+        const [rows] = await db.query<PerfilPersonaRow[]>(
             `SELECT id_persona, nombre, apellido, DATE_FORMAT(fecha_nacimiento, '%Y-%m-%d') AS fecha_nacimiento, puntos FROM personas WHERE id_persona = ?`, [id]
         );
         return rows[0] ?? null;
     },
 
     async updatePerfil(id: number, data: PerfilPersonaInput): Promise<boolean> {
-        const [result] = await pool.query<ResultSetHeader>(
+        const [result] = await db.query<ResultSetHeader>(
             `UPDATE personas SET nombre = ?, apellido = ?, fecha_nacimiento = ? WHERE id_persona = ?`, [data.nombre, data.apellido, data.fecha_nacimiento, id]
         );
         if (result.affectedRows > 0) return true;
 
         // MySQL puede reportar cero filas afectadas cuando los valores no cambiaron.
-        const [rows] = await pool.query<RowDataPacket[]>(
+        const [rows] = await db.query<RowDataPacket[]>(
             'SELECT 1 FROM personas WHERE id_persona = ? LIMIT 1',
             [id]
         );
@@ -67,7 +67,7 @@ export const personaModel = {
     },
 
     async findByEmail(email: string): Promise<Persona | null> {
-        const [rows] = await pool.query<PersonaRow[]>(
+        const [rows] = await db.query<PersonaRow[]>(
             'SELECT p.*, r.nombre AS rol FROM personas p LEFT JOIN roles r ON p.id_persona = r.id_persona WHERE p.email = ?', 
             [email]
         );
@@ -75,7 +75,7 @@ export const personaModel = {
     },
 
     async create(data: PersonaInput): Promise<Persona> {
-        const [result] = await pool.query<ResultSetHeader>(
+        const [result] = await db.query<ResultSetHeader>(
             'INSERT INTO personas(nombre, apellido, contrasena, email, fecha_nacimiento, estaJugandoUnTorneo, torneosGanados) VALUES(?, ?, ?, ?, ?, ?, ?)', 
             [
                 data.nombre, 
@@ -96,7 +96,7 @@ export const personaModel = {
     },
 
     async update(id: number, data: PersonaInput): Promise<boolean> {
-        const [result] = await pool.query<ResultSetHeader>(
+        const [result] = await db.query<ResultSetHeader>(
             'UPDATE personas SET nombre = ?, apellido = ?, contrasena = ?, email = ?, fecha_nacimiento = ?, estaJugandoUnTorneo = ?, torneosGanados = ? WHERE id_persona = ?', 
             [
                 data.nombre, 
@@ -113,7 +113,7 @@ export const personaModel = {
     },
 
     async remove(id: number): Promise<boolean> {
-        const [result] = await pool.query<ResultSetHeader>(
+        const [result] = await db.query<ResultSetHeader>(
             'DELETE FROM personas WHERE id_persona = ?', [id]
         );
         return result.affectedRows > 0;
