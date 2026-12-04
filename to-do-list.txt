@@ -52,7 +52,7 @@
 
 21- Agregar el balanceo de modelos a la documentación 🟥
 
-22- Dockerizar 🟥 -> PROXIMA A REALIZAR
+22- Dockerizar ✓
 
 23- Meterlo a un servidor y que funcione 🟥
 
