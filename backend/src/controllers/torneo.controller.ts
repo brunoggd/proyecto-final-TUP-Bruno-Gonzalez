@@ -1,6 +1,11 @@
 import type { Request, Response } from "express";
 import { torneoModel, type EstadoTorneo, type TorneoInput, type TorneoCreateInput, type FormatoSets } from "../models/torneo.model";
 
+import { randomUUID } from "node:crypto";
+import path from "node:path";
+import { writeFile, unlink } from "node:fs/promises";
+import sharp from "sharp";
+
 type RequestConPersona = Request & {
     persona?: {
         id: number;
@@ -16,6 +21,8 @@ function parseId(value: string): number | null {
 }
 
 const CUPOS_PERMITIDOS = [16, 32, 64];
+
+const carpetaUploads = path.join(process.cwd(), "uploads");
 
 function isCupoValido(value: unknown): boolean {
     const cupo = Number(value);
@@ -169,13 +176,12 @@ export const getLocations = async (_req: Request, res: Response) => {
     res.json(await torneoModel.getLocations());
 };
 
+
 export const create = async (req: RequestConPersona, res: Response) => {
     const formatoSets = parseFormatoSets(req.body?.formato_sets);
 
     if (!isTorneoInput(req.body) || formatoSets === null) {
-        res.status(400).json({
-            error: 'Datos inválidos: revisá los datos del torneo y elegí un formato de 3 o 5 sets'
-        });
+        res.status(400).json({ error: 'Datos inválidos: revisá los datos del torneo y elegí un formato de 3 o 5 sets' });
         return;
     }
 
@@ -184,15 +190,50 @@ export const create = async (req: RequestConPersona, res: Response) => {
         return;
     }
 
-    const datos: TorneoCreateInput = {
-        ...req.body,
-        jugadores: Number(req.body.jugadores),
-        formato_sets: formatoSets,
-        id_creador: req.persona.id
-    };
+    let nombreArchivo: string | null = null;
 
-    const nuevo = await torneoModel.create(datos);
-    res.status(201).json(nuevo);
+    if (req.file) {
+        let imagenProcesada: Buffer;
+
+        try {
+            imagenProcesada = await sharp(req.file.buffer)
+                .resize(800, 800, { fit: 'cover' })
+                .webp({ quality: 85 })
+                .toBuffer();
+        } catch {
+            res.status(400).json({
+                error: 'El archivo no contiene una imagen válida'
+            });
+            return;
+        }
+
+        nombreArchivo = `${randomUUID()}.webp`;
+        const rutaImagen = path.join(carpetaUploads, nombreArchivo);
+
+        await writeFile(rutaImagen, imagenProcesada);
+    }
+
+    try {
+        const datos: TorneoCreateInput = {
+            ...req.body,
+            jugadores: Number(req.body.jugadores),
+            formato_sets: formatoSets,
+            id_creador: req.persona.id,
+            foto_torneo: nombreArchivo
+        };
+
+        const nuevo = await torneoModel.create(datos);
+
+        res.status(201).json(nuevo);
+
+    } catch (error) {
+        if (nombreArchivo) {
+            const rutaImagen = path.join(carpetaUploads, nombreArchivo);
+            await unlink(rutaImagen).catch(() => { });
+        }
+
+        throw error;
+    }
 };
 
 export const generarSorteo = async (req: Request<IdParams>, res: Response) => {
@@ -348,4 +389,67 @@ export const getMine = async (req: RequestConPersona, res: Response) => {
     );
 
     res.json(resultado);
+};
+
+export const updateFoto = async (req: Request<IdParams>, res: Response) => {
+    const id = parseId(req.params.id);
+
+    if (!id) {
+        res.status(400).json({ error: 'ID inválido' });
+        return;
+    }
+
+    if (!req.file) {
+        res.status(400).json({ error: 'No se recibió ninguna imagen' });
+        return;
+    }
+
+    const torneo = await torneoModel.findById(id);
+
+    if (!torneo) {
+        res.status(404).json({ error: 'Torneo no encontrado' });
+        return;
+    }
+
+    let imagenProcesada: Buffer;
+
+    try {
+        imagenProcesada = await sharp(req.file.buffer)
+            .resize(800, 800, { fit: 'cover' })
+            .webp({ quality: 85 })
+            .toBuffer();
+
+    } catch {
+        res.status(400).json({ error: 'El archivo no contiene una imagen válida' });
+        return;
+    }
+
+    const nombreArchivo = `${randomUUID()}.webp`;
+    const rutaImagen = path.join(carpetaUploads, nombreArchivo);
+
+    await writeFile(rutaImagen, imagenProcesada);
+
+    try {
+        const actualizado = await torneoModel.updateFoto(id, nombreArchivo);
+
+        if (!actualizado) {
+            await unlink(rutaImagen);
+            res.status(404).json({ error: 'Torneo no encontrado' });
+            return;
+        }
+    } catch (error) {
+        await unlink(rutaImagen).catch(() => { });
+        throw error;
+    }
+
+    if (torneo.foto_torneo) {
+        const rutaAnterior = path.join(carpetaUploads, path.basename(torneo.foto_torneo));
+
+        await unlink(rutaAnterior).catch(error => { console.error('No se pudo eliminar la foto anterior:', error); });
+    }
+
+    res.json({
+        mensaje: 'Foto del torneo actualizada correctamente',
+        foto_torneo: nombreArchivo
+    });
 };

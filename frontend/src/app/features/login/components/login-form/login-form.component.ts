@@ -3,6 +3,8 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { LoginService } from '../../../../core/services/login.service';
 import { ActivatedRoute, Router } from '@angular/router';
 
+import { HttpErrorResponse } from '@angular/common/http';
+
 interface LoginInfo {
   email: string;
   contrasena: string;
@@ -29,22 +31,24 @@ export class LoginFormComponent {
 
   iniciarSesion(): void {
     if (this.loginForm.valid) {
+      this.error.set(null);
+
       const login = this.loginForm.value as LoginInfo;
+
       this.loginService.login(login).subscribe({
         next: (res) => {
-          // console.log('Login exitoso, token:', res.token);
-
           sessionStorage.setItem('token', res.token);
-          
           this.router.navigate(['/torneos']);
         },
-        error: (e: Error) => {
-          this.error.set(e.message);
-          console.error(e);
+        error: (e: HttpErrorResponse) => {
+          const mensaje = e.error?.mensaje || 'No se pudo iniciar sesión. Verificá tu email y contraseña.';
+
+          this.error.set(mensaje);
+          console.error('Error al iniciar sesión:', e);
         }
       });
     } else {
-      console.log('Formulario inválido');
+      this.loginForm.markAllAsTouched();
     }
   }
 }

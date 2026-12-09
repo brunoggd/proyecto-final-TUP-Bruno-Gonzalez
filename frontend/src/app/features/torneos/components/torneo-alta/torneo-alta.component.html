@@ -66,6 +66,20 @@
                         </select>
                         <span class="error" *ngIf="f.id_categoria.touched && f.id_categoria.invalid">Elegí una categoría.</span>
                     </div>
+                    <div class="torneo-alta__field torneo-alta__field--full">
+                        <label class="label" for="fotoTorneo">Foto del torneo (opcional)</label>
+                    
+                        <input class="control" id="fotoTorneo" type="file" accept="image/jpeg,image/png,image/webp"
+                            (change)="seleccionarFoto($event)">
+                    
+                        <span class="field-hint">
+                            Formatos permitidos: JPG, PNG o WEBP. Tamaño máximo: 5 MB.
+                        </span>
+                    
+                        <span class="error" *ngIf="errorFoto">
+                            {{ errorFoto }}
+                        </span>
+                    </div>
                 </div>
             </section>
 
@@ -173,6 +187,16 @@
             <section class="torneo-alta__step torneo-alta__step--scrollable" *ngIf="pasoActual === 3" aria-labelledby="step-revision">
                 <h2 class="torneo-alta__step-title" id="step-revision">Revisá los datos</h2>
                 <p class="torneo-alta__step-description">Así se va a mostrar el torneo antes de publicarse.</p>
+
+                <div class="torneo-alta__foto-preview" *ngIf="vistaPreviaFoto">
+                    <span class="label">Foto del torneo</span>
+                
+                    <img [src]="vistaPreviaFoto" alt="Vista previa de la foto del torneo" class="torneo-alta__foto-preview-img">
+                
+                    <button type="button" class="wizard-button wizard-button--quiet" (click)="quitarFoto()">
+                        Quitar foto
+                    </button>
+                </div>
 
                 <div class="summary-grid">
                     <div class="summary-item"><span>Nombre</span><strong>{{ f.nombre.value || '—' }}</strong></div>

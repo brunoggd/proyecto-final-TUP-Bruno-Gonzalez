@@ -18,6 +18,8 @@ export class TorneoCardComponent {
 
   private authService = inject(AuthService);
 
+  readonly urlBaseFotos = 'http://localhost:3000/uploads/';
+
   soyJugador(): boolean {
     return this.authService.esJugador();
   }
@@ -36,5 +38,9 @@ export class TorneoCardComponent {
 
   anotarseAlTorneo(): void {
     this.anotarse.emit(this.torneo.id_torneo);
+  }
+
+  get fotoTorneoUrl(): string {
+    return this.torneo.foto_torneo ? this.urlBaseFotos + this.torneo.foto_torneo : 'tournamentLogo.png';
   }
 }

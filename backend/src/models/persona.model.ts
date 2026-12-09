@@ -12,9 +12,11 @@ export interface Persona {
     torneosGanados: number;
     puntos: number;
     rol: string;
+
+    foto_perfil: string | null;
 }
 
-export type PersonaInput = Omit<Persona, 'id_persona' | 'rol' | 'puntos'>;
+export type PersonaInput = Omit<Persona, 'id_persona' | 'rol' | 'puntos' | 'foto_perfil'>;
 
 export interface PerfilPersona {
     id_persona: number;
@@ -22,6 +24,8 @@ export interface PerfilPersona {
     apellido: string;
     fecha_nacimiento: string;
     puntos: number;
+
+    foto_perfil: string | null;
 }
 
 export type PerfilPersonaInput = Pick<PerfilPersona, 'nombre' | 'apellido' | 'fecha_nacimiento'>;
@@ -47,7 +51,7 @@ export const personaModel = {
 
     async findPerfilById(id: number): Promise<PerfilPersona | null> {
         const [rows] = await db.query<PerfilPersonaRow[]>(
-            `SELECT id_persona, nombre, apellido, DATE_FORMAT(fecha_nacimiento, '%Y-%m-%d') AS fecha_nacimiento, puntos FROM personas WHERE id_persona = ?`, [id]
+            `SELECT id_persona, nombre, apellido, DATE_FORMAT(fecha_nacimiento, '%Y-%m-%d') AS fecha_nacimiento, puntos, foto_perfil FROM personas WHERE id_persona = ?`, [id]
         );
         return rows[0] ?? null;
     },
@@ -91,7 +95,8 @@ export const personaModel = {
             id_persona: result.insertId,
             ...data,
             puntos: 0,
-            rol: ''
+            rol: '',
+            foto_perfil: null
         }
     },
 
@@ -117,5 +122,11 @@ export const personaModel = {
             'DELETE FROM personas WHERE id_persona = ?', [id]
         );
         return result.affectedRows > 0;
-    }
+    },
+
+    async updateFotoPerfil(id: number, fotoPerfil: string): Promise<boolean> {
+        const [result] = await db.query<ResultSetHeader>('UPDATE personas SET foto_perfil = ? WHERE id_persona = ?', [fotoPerfil, id]);
+
+        return result.affectedRows > 0;
+    },
 }

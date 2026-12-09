@@ -19,6 +19,8 @@ export interface Torneo {
     fechaFin: Date;
     puntos_otorgados: boolean;
     formato_sets: FormatoSets;
+
+    foto_torneo: string | null;
 }
 
 export interface TorneoCreateInput {
@@ -31,6 +33,8 @@ export interface TorneoCreateInput {
     montoPremio: number;
     fechaInicio: string;
     fechaFin: string;
+
+    foto_torneo?: string | null;
 }
 
 export interface TorneoInput {
@@ -142,22 +146,24 @@ export const torneoModel = {
         return rows;
     },
 
+    
     async create(data: TorneoCreateInput): Promise<Torneo> {
         const [result] = await db.query<ResultSetHeader>(
             `
-            INSERT INTO torneos
-            (
-                id_creador,
-                id_categoria,
-                nombre,
-                ubicacion,
-                jugadores,
-                montoPremio,
-                fechaInicio,
-                fechaFin,
-                formato_sets
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO torneos
+        (
+            id_creador,
+            id_categoria,
+            nombre,
+            ubicacion,
+            jugadores,
+            montoPremio,
+            fechaInicio,
+            fechaFin,
+            formato_sets,
+            foto_torneo
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `,
             [
                 data.id_creador,
@@ -168,7 +174,8 @@ export const torneoModel = {
                 data.montoPremio,
                 data.fechaInicio,
                 data.fechaFin,
-                data.formato_sets
+                data.formato_sets,
+                data.foto_torneo ?? null
             ]
         );
 
@@ -344,6 +351,12 @@ export const torneoModel = {
         } finally {
             connection.release();
         }
+    },
+
+    async updateFoto(id: number, nombreArchivo: string): Promise<boolean> {
+        const [result] = await db.query<ResultSetHeader>(`UPDATE torneos SET foto_torneo = ? WHERE id_torneo = ?`, [nombreArchivo, id]);
+
+        return result.affectedRows > 0;
     },
 
     async remove(id: number): Promise<boolean> {

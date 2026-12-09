@@ -1,5 +1,5 @@
 <div class="usuario-card">
-    <img src="usuario.png" alt="user-logo" class="user-img">
+    <img [src]="fotoPerfilUrl" alt="user-profile" class="user-img">
     <p class="usuario-card__title">
         Hola, {{ authService.nombre }}
     </p>
@@ -54,6 +54,12 @@
         </div>
 
         <form *ngIf="!cargandoPerfil" class="perfil-modal__form" (submit)="$event.preventDefault(); guardarPerfil()">
+            <div class="perfil-modal__photo">
+                <img [src]="vistaPreviaFoto || fotoPerfilUrl" alt="Foto de perfil">
+                <label for="fotoPerfil">Cambiar foto</label>
+                <input type="file" id="fotoPerfil" accept="image/jpeg,image/png,image/webp" (change)="seleccionarFoto($event)">
+                <button type="button" (click)="subirFotoPerfil()" [disabled]="!fotoSeleccionada || subiendoFoto"> {{ subiendoFoto ? 'Subiendo...' : 'Guardar foto' }} </button>
+            </div>
             <div class="perfil-modal__fields">
                 <label class="perfil-modal__field">
                     <span>Nombre</span>

@@ -10,4 +10,6 @@ export interface Torneo {
     montoPremio: number;
     fechaInicio: string;
     fechaFin: string;
+
+    foto_torneo: string | null;
 }

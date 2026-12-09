@@ -50,13 +50,15 @@
 
 20- Permitirle al organizador determinar a cuántos sets se deben jugar en vez de que quede fijo en 3 y añadir tiebreaks con sus resultados, estableciendo una regla como que si están empatados en sets se decide por un tiebreak 🟥
 
-21- Agregar el balanceo de modelos a la documentación 🟥
+21- Agregar el balanceo de modelos a la documentación ✓
 
 22- Dockerizar ✓
 
 23- Meterlo a un servidor y que funcione 🟥
 
 24- Limpiar código innecesario 🟥
+
+25- Implementar multer para las imágenes ✓
 
 --- BUGS A CORREGIR ---
 

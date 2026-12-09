@@ -47,4 +47,19 @@ export class PersonaService {
   remove(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`, { headers: this.getHeaders() });
   }
+
+  uploadFotoPerfil(foto: File): Observable<{ mensaje: string; foto_perfil: string }> {
+    const formData = new FormData();
+    formData.append('foto', foto);
+
+    return this.http.put<{ mensaje: string; foto_perfil: string }>(
+      `${this.apiUrl}/perfil/foto`,
+      formData,
+      {
+        headers: new HttpHeaders({
+          'Authorization': `Bearer ${sessionStorage.getItem('token') || ''}`
+        })
+      }
+    );
+  }
 }

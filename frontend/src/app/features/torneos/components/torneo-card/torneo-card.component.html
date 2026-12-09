@@ -35,7 +35,7 @@
         [attr.aria-label]="'Ver torneo ' + torneo.nombre">
         <div class="torneo-card__identity">
             <span class="torneo-card__logo-wrap" aria-hidden="true">
-                <img src="tournamentLogo.png" alt="">
+                <img [src]="fotoTorneoUrl" alt="tournament-logo">
             </span>
             <span class="torneo-card__status">
                 <span class="torneo-card__status-dot" aria-hidden="true"></span>

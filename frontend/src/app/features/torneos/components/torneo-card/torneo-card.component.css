@@ -103,11 +103,15 @@
     display: grid;
     place-items: center;
     margin: 0 0 11px;
-    border: 1px solid color-mix(in srgb, var(--status), transparent 72%);
     border-radius: 22px;
-    background: var(--status-soft);
 }
-.torneo-card__logo-wrap img { width: 48px; height: 48px; object-fit: contain; transition: transform .2s ease; }
+.torneo-card__logo-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+    transition: transform .2s ease;
+}
 .torneo-card:hover .torneo-card__logo-wrap img { transform: scale(1.06); }
 .torneo-card__status {
     display: inline-flex;
@@ -153,7 +157,10 @@
     .torneo-card { min-height: 310px; border-radius: 19px; }
     .torneo-card__content { padding: 52px 16px 15px; }
     .torneo-card__logo-wrap { width: 64px; height: 64px; border-radius: 19px; }
-    .torneo-card__logo-wrap img { width: 43px; height: 43px; }
+    .torneo-card__logo-wrap img {
+        width: 100%;
+        height: 100%;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

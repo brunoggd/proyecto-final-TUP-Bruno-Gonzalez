@@ -11,7 +11,9 @@ CREATE TABLE personas (
     fecha_nacimiento DATE,
     estaJugandoUnTorneo BOOLEAN NOT NULL,
     torneosGanados SMALLINT NOT NULL,
-    puntos INT UNSIGNED NOT NULL DEFAULT 0
+    puntos INT UNSIGNED NOT NULL DEFAULT 0,
+    
+    foto_perfil VARCHAR(255) NULL
 );
 
 CREATE TABLE categorias (
@@ -38,6 +40,8 @@ CREATE TABLE torneos (
     fechaFin DATE NOT NULL,
     puntos_otorgados BOOLEAN NOT NULL DEFAULT FALSE,
     formato_sets TINYINT UNSIGNED NOT NULL DEFAULT 3,
+    
+    foto_torneo VARCHAR(255) NULL DEFAULT NULL,
     
     FOREIGN KEY(id_creador) REFERENCES personas(id_persona) ON DELETE CASCADE,
     FOREIGN KEY(id_categoria) REFERENCES categorias(id_categoria)

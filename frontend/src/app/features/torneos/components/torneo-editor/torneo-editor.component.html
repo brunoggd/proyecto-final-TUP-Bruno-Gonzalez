@@ -6,9 +6,42 @@
     <div class="torneo-editor__info" *ngIf="menu === 0">
         <div class="torneo-editor__info-section">
             <div class="torneo-editor__actions">
-                <button class="action-button" (click)="volverAlMostradorDePartidos()">Volver al mostrador de torneos</button>
-                <button class="action-button" (click)="toggleMenuPartidos()">Ver partidos</button>
-                <button class="action-button" *ngIf="torneo.estado === 'inscripcion_abierta' && jugadoresInscriptos.length === torneo.jugadores" (click)="emitirSolicitudSorteo()">Iniciar sorteo</button>
+                <div class="torneo-editor__actions-buttons">
+                    <button class="action-button" (click)="volverAlMostradorDePartidos()">Volver al mostrador de torneos</button>
+                    <button class="action-button" (click)="toggleMenuPartidos()">Ver partidos</button>
+                    <button class="action-button"
+                        *ngIf="torneo.estado === 'inscripcion_abierta' && jugadoresInscriptos.length === torneo.jugadores"
+                        (click)="emitirSolicitudSorteo()">
+                        Iniciar sorteo
+                    </button>
+                </div>
+            
+                <div class="torneo-editor__foto">
+                    <h3>Foto del torneo</h3>
+            
+                    <img [src]="vistaPreviaFoto || (torneo.foto_torneo ? urlBaseFotos + torneo.foto_torneo : 'tournamentLogo.png')"
+                        alt="Foto del torneo" class="torneo-editor__foto-preview">
+            
+                    <label for="nuevaFotoTorneo" class="torneo-editor__foto-label">
+                        Seleccionar nueva foto
+                    </label>
+            
+                    <input type="file" id="nuevaFotoTorneo" accept="image/jpeg,image/png,image/webp"
+                        (change)="seleccionarFoto($event)" hidden>
+            
+                    <p class="torneo-editor__foto-hint">
+                        JPG, PNG o WEBP. Tamaño máximo: 5 MB.
+                    </p>
+            
+                    <p class="torneo-editor__foto-error" *ngIf="errorFoto">
+                        {{ errorFoto }}
+                    </p>
+            
+                    <button type="button" class="torneo-editor__foto-save" (click)="guardarFoto()"
+                        [disabled]="!fotoSeleccionada || subiendoFoto">
+                        {{ subiendoFoto ? 'Guardando...' : 'Guardar nueva foto' }}
+                    </button>
+                </div>
             </div>
             <div class="torneo-editor__torneo-datos">
                 <app-torneo-editor-campo

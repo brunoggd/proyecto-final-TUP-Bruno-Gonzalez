@@ -66,6 +66,8 @@ export class TorneosPageComponent implements OnInit, OnDestroy {
 
   modalSoloLectura = false;
 
+  fotoSubiendoTorneo = false;
+
   // --- INICIO ESTADOS DE CARGA, ERROR Y RESULTADOS ENCONTRADOS ---
 
   readonly loading = signal(false);
@@ -322,6 +324,40 @@ export class TorneosPageComponent implements OnInit, OnDestroy {
     });
   }
 
+  actualizarFotoTorneo(foto: File): void {
+    if (!this.torneoSeleccionado || this.fotoSubiendoTorneo) return;
+
+    const idTorneo = this.torneoSeleccionado.id_torneo;
+
+    this.fotoSubiendoTorneo = true;
+
+    this.torneosService.updateFoto(idTorneo, foto).subscribe({
+      next: (respuesta) => {
+        this.fotoSubiendoTorneo = false;
+
+        // Actualizamos el torneo que está abierto en el editor.
+        this.torneoSeleccionado = {
+          ...this.torneoSeleccionado,
+          foto_torneo: respuesta.foto_torneo
+        };
+
+        // Actualizamos también el torneo del listado.
+        this.torneos = this.torneos.map(t => t.id_torneo === idTorneo ? { ...t, foto_torneo: respuesta.foto_torneo } : t );
+
+        this.mostrarFeedback('success', 'La foto del torneo se actualizó correctamente.');
+      },
+      error: (e) => {
+        console.error(e);
+        this.fotoSubiendoTorneo = false;
+
+        this.mostrarFeedback(
+          'error',
+          e.error?.error ?? 'No pudimos actualizar la foto del torneo. Intentá de nuevo.'
+        );
+      }
+    });
+  }
+
   agregarInscripcion(idTorneo: number): void {
     this.inscripcionesService.create({
       id_persona: this.authService.usuarioId!,
@@ -352,11 +388,11 @@ export class TorneosPageComponent implements OnInit, OnDestroy {
     });
   }
 
-  crearTorneo(torneo: TorneoAlta): void {
+  crearTorneo(datos: { torneo: TorneoAlta; foto: File | null }): void {
     this.errorAlta.set(null);
     this.guardandoTorneo.set(true);
 
-    this.torneosService.create(torneo).subscribe({
+    this.torneosService.create(datos.torneo, datos.foto).subscribe({
         next: () => {
           this.guardandoTorneo.set(false);
           this.cargarTorneos();

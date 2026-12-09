@@ -25,6 +25,12 @@ export class TorneoService {
     return headers;
   }
 
+  private getAuthHeaders(): HttpHeaders {
+    const token: string | null = sessionStorage.getItem('token') || '';
+
+    return new HttpHeaders({'Authorization': `Bearer ${token}`});
+  }
+
   getAll(limit: number, offset: number): Observable<PaginatedResult<Torneo>> {
     const params = new HttpParams().set('limit', limit).set('offset', offset);
 
@@ -83,8 +89,18 @@ export class TorneoService {
     return this.http.get<SedeTorneo[]>(`${this.apiUrl}/sedes`, { headers: this.getHeaders() });
   }
 
-  create(torneo: TorneoAlta): Observable<Torneo> {
-    return this.http.post<Torneo>(this.apiUrl, torneo, { headers: this.getHeaders() });
+  create(torneo: TorneoAlta, foto?: File | null): Observable<Torneo> {
+    const formData = new FormData();
+
+    Object.entries(torneo).forEach(([key, value]) => {
+      formData.append(key, String(value));
+    });
+
+    if (foto) {
+      formData.append('foto', foto);
+    }
+
+    return this.http.post<Torneo>(this.apiUrl, formData, { headers: this.getAuthHeaders() });
   }
 
   iniciarSorteo(idTorneo: number): Observable<{ mensaje: string; partidos: number }> {
@@ -93,6 +109,13 @@ export class TorneoService {
 
   update(id: number, torneo: TorneoEdicion): Observable<Torneo> {
     return this.http.put<Torneo>(`${this.apiUrl}/${id}`, torneo, { headers: this.getHeaders() });
+  }
+
+  updateFoto(id: number, foto: File): Observable<{ mensaje: string; foto_torneo: string }> {
+    const formData = new FormData();
+    formData.append('foto', foto);
+
+    return this.http.put<{ mensaje: string; foto_torneo: string }>(`${this.apiUrl}/${id}/foto`, formData, { headers: this.getAuthHeaders() });
   }
 
   remove(id: number): Observable<void> {

@@ -16,4 +16,5 @@ export interface PerfilPersona {
     nombre: string;
     apellido: string;
     fecha_nacimiento: string;
+    foto_perfil: string | null;
 }

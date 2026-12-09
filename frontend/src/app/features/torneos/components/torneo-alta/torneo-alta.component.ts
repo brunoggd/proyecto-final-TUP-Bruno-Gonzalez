@@ -10,7 +10,7 @@ import { Categoria } from '../../../../core/interfaces/categoria.interface';
   styleUrl: './torneo-alta.component.css'
 })
 export class TorneoAltaComponent implements OnInit {
-  @Output() crear = new EventEmitter<TorneoAlta>();
+  @Output() crear = new EventEmitter<{torneo: TorneoAlta; foto: File | null;}>();
   @Output() salir = new EventEmitter<void>();
   @Input() errorCreacion: string | null = null;
   @Input() guardando = false;
@@ -21,6 +21,10 @@ export class TorneoAltaComponent implements OnInit {
   errorCategorias: string | null = null;
   readonly pasos = ['Básicos', 'Sede, cupo y formato', 'Fechas y premio', 'Revisión'];
   pasoActual = 0;
+
+  fotoSeleccionada: File | null = null;
+  vistaPreviaFoto: string | null = null;
+  errorFoto: string | null = null;
 
   private fb = inject(FormBuilder);
 
@@ -84,7 +88,10 @@ export class TorneoAltaComponent implements OnInit {
       fechaFin: value.fechaFin ?? ''
     };
     
-    this.crear.emit(torneo);
+    this.crear.emit({
+      torneo,
+      foto: this.fotoSeleccionada
+    });
   }
 
   avanzarPaso(): void {
@@ -140,5 +147,46 @@ export class TorneoAltaComponent implements OnInit {
 
   salirDelMenuAlta(): void {
     this.salir.emit();
+  }
+
+  seleccionarFoto(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+
+    if (!archivo) return;
+
+    this.errorFoto = null;
+
+    const formatosPermitidos = ['image/jpeg', 'image/png', 'image/webp'];
+
+    if (!formatosPermitidos.includes(archivo.type)) {
+      this.errorFoto = 'El formato debe ser JPG, PNG o WEBP.';
+      input.value = '';
+      return;
+    }
+
+    if (archivo.size > 5 * 1024 * 1024) {
+      this.errorFoto = 'La imagen no puede superar los 5 MB.';
+      input.value = '';
+      return;
+    }
+
+    this.fotoSeleccionada = archivo;
+
+    if (this.vistaPreviaFoto) {
+      URL.revokeObjectURL(this.vistaPreviaFoto);
+    }
+
+    this.vistaPreviaFoto = URL.createObjectURL(archivo);
+  }
+
+  quitarFoto(): void {
+    if (this.vistaPreviaFoto) {
+      URL.revokeObjectURL(this.vistaPreviaFoto);
+    }
+
+    this.fotoSeleccionada = null;
+    this.vistaPreviaFoto = null;
+    this.errorFoto = null;
   }
 }

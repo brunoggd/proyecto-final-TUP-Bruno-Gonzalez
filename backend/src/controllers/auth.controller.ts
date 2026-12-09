@@ -53,13 +53,13 @@ export async function login(req: Request, res: Response) {
         const personaExiste = await personaModel.findByEmail(email);
 
         if (!personaExiste) {
-            return res.status(401).json('Credenciales inválidas');
+            return res.status(401).json({ mensaje: 'Credenciales inválidas' });
         }
 
         const coincide = await bcrypt.compare(contrasena, personaExiste.contrasena);
 
         if (!coincide) {
-            return res.status(401).json('Credenciales inválidas');
+            return res.status(401).json({ mensaje: 'Credenciales inválidas' });
         }
 
         console.log(personaExiste);

@@ -23,10 +23,24 @@ export class UsuarioCardComponent implements OnInit {
   nombre = '';
   apellido = '';
   fechaNacimiento = '';
+
+  fotoPerfil: string | null = null;
+  subiendoFoto = false;
+  fotoSeleccionada: File | null = null;
+  vistaPreviaFoto: string | null = null;
+
   readonly fechaMaxima = new Date().toISOString().slice(0, 10);
+
+  readonly urlBaseFotos = 'http://localhost:3000/uploads/';
 
   ngOnInit(): void {
     this.rol_title = 'rol-' + this.authService.rol + '-title';
+
+    this.personaService.getMiPerfil().subscribe({
+        next: (perfil) => {
+            this.fotoPerfil = perfil.foto_perfil;
+        }
+    });
   }
 
   toggleMenu(): void {
@@ -99,5 +113,48 @@ export class UsuarioCardComponent implements OnInit {
     this.nombre = perfil.nombre;
     this.apellido = perfil.apellido;
     this.fechaNacimiento = perfil.fecha_nacimiento;
+
+    this.fotoPerfil = perfil.foto_perfil;
+  }
+
+  get fotoPerfilUrl(): string {
+    return this.fotoPerfil ? this.urlBaseFotos + this.fotoPerfil : 'usuario.png';
+  }
+
+  seleccionarFoto(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+
+    if (!archivo) return;
+
+    this.fotoSeleccionada = archivo;
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      this.vistaPreviaFoto = reader.result as string;
+    };
+
+    reader.readAsDataURL(archivo);
+  }
+
+  subirFotoPerfil(): void {
+    if (!this.fotoSeleccionada || this.subiendoFoto) return;
+
+    this.subiendoFoto = true;
+    this.errorPerfil = '';
+
+    this.personaService.uploadFotoPerfil(this.fotoSeleccionada).subscribe({
+      next: (respuesta) => {
+        this.fotoPerfil = respuesta.foto_perfil;
+        this.fotoSeleccionada = null;
+        this.vistaPreviaFoto = null;
+        this.subiendoFoto = false;
+      },
+      error: (error) => {
+        this.errorPerfil = error.error?.mensaje ?? 'No se pudo actualizar la foto.';
+        this.subiendoFoto = false;
+      }
+    });
   }
 }

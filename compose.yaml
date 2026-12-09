@@ -1,3 +1,4 @@
+
 services:
   db:
     image: mysql:8.4
@@ -7,11 +8,11 @@ services:
       MYSQL_USER: ${DB_USER}
       MYSQL_PASSWORD: ${DB_PASSWORD}
     volumes:
-      - datos-mysql:/var/lib/mysql        # acá se guardan los datos (no se pierden)
-      - ./db:/docker-entrypoint-initdb.d  # scripts .sql que se ejecutan la primera vez
+      - datos-mysql:/var/lib/mysql
+      - ./db:/docker-entrypoint-initdb.d
     ports:
-      - "3307:3306"                       # para verla con Workbench desde tu compu
-    healthcheck:                          # avisa cuando MySQL está listo
+      - "3307:3306"
+    healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
       interval: 5s
       retries: 20
@@ -21,21 +22,24 @@ services:
     ports:
       - "3000:3000"
     environment:
-      DB_HOST: db                         # el nombre del servicio, NO localhost
+      DB_HOST: db
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       DB_NAME: ${DB_NAME}
       JWT_SECRET: ${JWT_SECRET}
+    volumes:
+      - fotos-torneos:/app/uploads
     depends_on:
       db:
-        condition: service_healthy        # espera a que MySQL esté listo
+        condition: service_healthy
 
   frontend:
     build: ./frontend
     ports:
-      - "8080:80"                         # la app completa: http://localhost:8080
+      - "8080:80"
     depends_on:
       - backend
 
 volumes:
   datos-mysql:
+  fotos-torneos:

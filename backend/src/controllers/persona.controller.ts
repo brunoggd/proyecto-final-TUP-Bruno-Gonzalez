@@ -1,6 +1,13 @@
 import type { Request, Response } from "express";
 import { personaModel, type PersonaInput, type PerfilPersonaInput } from "../models/persona.model";
 
+import { randomUUID } from "node:crypto";
+import path from "node:path";
+import { writeFile, unlink } from "node:fs/promises";
+import sharp from "sharp";
+
+const carpetaUploads = path.join(process.cwd(), "uploads");
+
 type IdParams = { id: string };
 type RequestConPersona = Request & {
     persona?: { id: number; rol: string; tienePermisosDeOrganizador?: boolean };
@@ -66,6 +73,64 @@ export const updateMiPerfil = async (req: RequestConPersona, res: Response) => {
 
     const perfil = await personaModel.findPerfilById(req.persona.id);
     res.json(perfil);
+};
+
+export const updateMiFoto = async (req: RequestConPersona, res: Response) => {
+    if (!req.persona) {
+        res.status(401).json({ error: 'Usuario no autenticado' });
+        return;
+    }
+
+    if (!req.file) {
+        res.status(400).json({ error: 'No se recibió ninguna imagen' });
+        return;
+    }
+
+    const perfil = await personaModel.findPerfilById(req.persona.id);
+
+    if (!perfil) {
+        res.status(404).json({ error: 'Perfil no encontrado' });
+        return;
+    }
+
+    let imagenProcesada: Buffer;
+
+    try {
+        imagenProcesada = await sharp(req.file.buffer)
+            .resize(400, 400, { fit: 'cover' })
+            .webp({ quality: 80 })
+            .toBuffer();
+    } catch {
+        res.status(400).json({ error: 'El archivo no contiene una imagen válida' });
+        return;
+    }
+
+    const nombreArchivo = `${randomUUID()}.webp`;
+    const rutaImagen = path.join(carpetaUploads, nombreArchivo);
+
+    await writeFile(rutaImagen, imagenProcesada);
+
+    try {
+        const actualizado = await personaModel.updateFotoPerfil(req.persona.id, nombreArchivo);
+
+        if (!actualizado) {
+            await unlink(rutaImagen);
+            res.status(404).json({ error: 'Perfil no encontrado' });
+            return;
+        }
+
+    } catch (error) {
+        await unlink(rutaImagen).catch(() => { });
+        throw error;
+    }
+
+    if (perfil.foto_perfil) {
+        const rutaAnterior = path.join(carpetaUploads, path.basename(perfil.foto_perfil));
+
+        await unlink(rutaAnterior).catch(error => { console.error('No se pudo eliminar la foto anterior:', error); });
+    }
+
+    res.json({ mensaje: 'Foto de perfil actualizada correctamente', foto_perfil: nombreArchivo });
 };
 
 function isPersonaInput(body: any): body is PersonaInput {

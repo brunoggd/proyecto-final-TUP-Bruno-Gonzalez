@@ -17,6 +17,8 @@ export class TorneoEditorComponent implements OnInit, OnChanges {
 
   @Input() categorias!: Categoria[];
 
+  @Input() subiendoFoto = false;
+
   torneoEditado!: Torneo;
 
   @Output() torneoModificado = new EventEmitter<Torneo>();
@@ -27,6 +29,14 @@ export class TorneoEditorComponent implements OnInit, OnChanges {
 
   @Output() volver = new EventEmitter<boolean>();
 
+  @Output() fotoModificada = new EventEmitter<File>();
+
+  fotoSeleccionada: File | null = null;
+  vistaPreviaFoto: string | null = null;
+  errorFoto = '';
+
+  readonly urlBaseFotos = 'http://localhost:3000/uploads/';
+
   menu: number = 0;
 
   ngOnInit(): void {
@@ -36,6 +46,17 @@ export class TorneoEditorComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['torneo'] && this.torneo) {
       this.torneoEditado = { ...this.torneo };
+
+      if (this.fotoSeleccionada) {
+        this.fotoSeleccionada = null;
+      }
+
+      if (this.vistaPreviaFoto) {
+        URL.revokeObjectURL(this.vistaPreviaFoto);
+        this.vistaPreviaFoto = null;
+      }
+
+      this.errorFoto = '';
     }
   }
 
@@ -72,5 +93,42 @@ export class TorneoEditorComponent implements OnInit, OnChanges {
 
   actualizarPartidos(partidos: PartidoDTO[]): void {
     this.partidosActualizados.emit(partidos);
+  }
+
+  seleccionarFoto(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+
+    if (!archivo) return;
+
+    this.errorFoto = '';
+
+    const formatosPermitidos = ['image/jpeg', 'image/png', 'image/webp'];
+
+    if (!formatosPermitidos.includes(archivo.type)) {
+      this.errorFoto = 'El formato debe ser JPG, PNG o WEBP.';
+      input.value = '';
+      return;
+    }
+
+    if (archivo.size > 5 * 1024 * 1024) {
+      this.errorFoto = 'La imagen no puede superar los 5 MB.';
+      input.value = '';
+      return;
+    }
+
+    this.fotoSeleccionada = archivo;
+
+    if (this.vistaPreviaFoto) {
+      URL.revokeObjectURL(this.vistaPreviaFoto);
+    }
+
+    this.vistaPreviaFoto = URL.createObjectURL(archivo);
+  }
+
+  guardarFoto(): void {
+    if (!this.fotoSeleccionada || this.subiendoFoto) return;
+
+    this.fotoModificada.emit(this.fotoSeleccionada);
   }
 }
