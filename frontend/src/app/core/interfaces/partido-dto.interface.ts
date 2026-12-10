@@ -11,4 +11,7 @@ export interface PartidoDTO {
     id_jugador2: number;
     nombre_jugador2: string;
     apellido_jugador2: string;
+
+    foto_perfil_jugador1?: string | null;
+    foto_perfil_jugador2?: string | null;
 }

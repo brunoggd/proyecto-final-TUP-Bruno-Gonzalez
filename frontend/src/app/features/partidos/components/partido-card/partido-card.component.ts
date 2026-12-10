@@ -1,4 +1,5 @@
-import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
+
+import { Component, EventEmitter, inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { PartidoDTO } from '../../../../core/interfaces/partido-dto.interface';
 import { SetPartido } from '../../../../core/interfaces/set-partido.interface';
 import { PartidoService } from '../../../../core/services/partido.service';
@@ -9,19 +10,33 @@ import { Subscription } from 'rxjs';
   templateUrl: './partido-card.component.html',
   styleUrl: './partido-card.component.css'
 })
-export class PartidoCardComponent implements OnInit {
+export class PartidoCardComponent implements OnInit, OnDestroy {
   @Input() partido!: PartidoDTO;
   @Input() idPartido!: number;
   @Input() seleccionado = false;
-
   @Input() soloLectura = false;
 
   @Output() seleccionar = new EventEmitter<number>();
+
+  readonly urlBaseFotos = 'http://localhost:3000/uploads/';
+  readonly fotoPredeterminada = 'usuario.png';
 
   sets: SetPartido[] = [];
 
   private partidosService = inject(PartidoService);
   private partidosSub!: Subscription;
+
+  get fotoJugador1Url(): string {
+    return this.partido?.foto_perfil_jugador1
+      ? `${this.urlBaseFotos}${this.partido.foto_perfil_jugador1}`
+      : this.fotoPredeterminada;
+  }
+
+  get fotoJugador2Url(): string {
+    return this.partido?.foto_perfil_jugador2
+      ? `${this.urlBaseFotos}${this.partido.foto_perfil_jugador2}`
+      : this.fotoPredeterminada;
+  }
 
   cargarSets(): void {
     this.partidosService.getSetsByMatch(this.partido.id_partido).subscribe({
@@ -32,6 +47,13 @@ export class PartidoCardComponent implements OnInit {
         console.error(e);
       }
     });
+  }
+
+  usarFotoPredeterminada(event: Event): void {
+    const imagen = event.target as HTMLImageElement;
+
+    imagen.onerror = null;
+    imagen.src = this.fotoPredeterminada;
   }
 
   ngOnInit(): void {
@@ -49,6 +71,6 @@ export class PartidoCardComponent implements OnInit {
   }
 
   ngOnDestroy(): void {
-    this.partidosSub.unsubscribe();
+    this.partidosSub?.unsubscribe();
   }
 }

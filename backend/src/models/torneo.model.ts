@@ -359,6 +359,23 @@ export const torneoModel = {
         return result.affectedRows > 0;
     },
 
+    async removeFoto(id: number): Promise<boolean> {
+        const [result] = await db.query<ResultSetHeader>(
+            `UPDATE torneos SET foto_torneo = NULL WHERE id_torneo = ?`,
+            [id]
+        );
+
+        if (result.affectedRows > 0) return true;
+
+        // MySQL puede devolver cero filas afectadas si la foto ya era NULL.
+        const [rows] = await db.query<RowDataPacket[]>(
+            `SELECT 1 FROM torneos WHERE id_torneo = ? LIMIT 1`,
+            [id]
+        );
+
+        return rows.length > 0;
+    },
+
     async remove(id: number): Promise<boolean> {
         const [result] = await db.query<ResultSetHeader>(
             `DELETE FROM torneos WHERE id_torneo = ?`,
@@ -375,7 +392,8 @@ export const torneoModel = {
                 p.id_persona,
                 p.nombre,
                 p.apellido,
-                p.email
+                p.email,
+                p.foto_perfil
             FROM inscripciones i
             INNER JOIN personas p ON i.id_persona = p.id_persona
             WHERE i.id_torneo = ?`,
@@ -402,7 +420,10 @@ export const torneoModel = {
                 p2.id_persona AS id_jugador2,
 
                 p2.nombre AS nombre_jugador2,
-                p2.apellido AS apellido_jugador2
+                p2.apellido AS apellido_jugador2,
+
+                p1.foto_perfil AS foto_perfil_jugador1,
+                p2.foto_perfil AS foto_perfil_jugador2
 
             FROM partidos pa
 

@@ -129,4 +129,21 @@ export const personaModel = {
 
         return result.affectedRows > 0;
     },
+
+    async removeFotoPerfil(id: number): Promise<boolean> {
+        const [result] = await db.query<ResultSetHeader>(
+            'UPDATE personas SET foto_perfil = NULL WHERE id_persona = ?',
+            [id]
+        );
+
+        if (result.affectedRows > 0) return true;
+
+        // MySQL puede devolver cero filas afectadas si la foto ya era NULL.
+        const [rows] = await db.query<RowDataPacket[]>(
+            'SELECT 1 FROM personas WHERE id_persona = ? LIMIT 1',
+            [id]
+        );
+
+        return rows.length > 0;
+    },
 }

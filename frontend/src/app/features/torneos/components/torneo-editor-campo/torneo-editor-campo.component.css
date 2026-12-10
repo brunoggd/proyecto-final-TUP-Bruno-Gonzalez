@@ -1,7 +1,6 @@
-/* Los tokens vienen de torneo-editor (:host); los valores tras la coma son
-   el respaldo por si este componente se usa suelto. */
 
 .torneo-editor__field {
+    box-sizing: border-box;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -9,53 +8,63 @@
     width: min(29vw, 430px);
     min-height: 58px;
     padding: 10px 12px;
-    border: 1px solid var(--glass-border, rgba(255, 255, 255, .18));
+    border: 1px solid var(--color-border);
     border-radius: 14px;
-    background: linear-gradient(125deg, var(--tint, rgba(80, 190, 90, .18)), var(--glass-bg, rgba(255, 255, 255, .07)));
-    box-shadow: 0 4px 12px rgba(0, 0, 0, .14), inset 0 1px 0 rgba(255, 255, 255, .18);
+    background: var(--color-surface-secondary);
+    box-shadow: var(--shadow-soft);
     text-align: center;
-    transition: border-color var(--ease, .18s ease), background-color var(--ease, .18s ease);
+    transition:
+        border-color .18s ease,
+        background-color .18s ease,
+        box-shadow .18s ease;
 }
 
 .torneo-editor__field:hover {
-    border-color: var(--glass-border-hover, rgba(190, 255, 170, .5));
-    background: linear-gradient(125deg, var(--tint-hover, rgba(90, 210, 100, .3)), var(--glass-bg, rgba(255, 255, 255, .07)));
+    border-color: color-mix(in srgb, var(--color-primary), transparent 55%);
+    box-shadow: var(--shadow-soft);
 }
 
 .torneo-editor__field--title {
-    color: #fff;
+    margin: 0;
+    color: var(--color-text);
     font-family: 'title-3';
-    font-size: 1.1rem;
+    font-size: 1rem;
+    overflow-wrap: anywhere;
 }
 
 /* ---------- Inputs y selects ---------- */
+
 .input,
 .select {
+    box-sizing: border-box;
     flex: 1 1 0;
     min-width: 0;
     padding: 8px 10px;
-    border: 1px solid var(--glass-border, rgba(255, 255, 255, .18));
-    border-radius: 10px;
-    background: rgba(3, 29, 11, .45);
-    box-shadow: inset 0 1px 4px rgba(0, 0, 0, .25);
-    color: #f6fff1;
-    color-scheme: dark;
-    accent-color: #8ddd78;
+    border: 1px solid var(--color-border);
+    border-radius: 9px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-size: .85rem;
+    color-scheme: inherit;
+    accent-color: var(--color-primary);
+    transition: border-color .18s ease, box-shadow .18s ease;
 }
 
 .input:focus,
 .select:focus {
     outline: none;
-    border-color: var(--glass-border-hover, rgba(190, 255, 170, .5));
-    box-shadow: inset 0 1px 4px rgba(0, 0, 0, .25), 0 0 0 3px rgba(155, 226, 125, .25);
+    border-color: var(--color-focus);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus), transparent 84%);
 }
 
 .select option {
-    background: #10351a;
-    color: #f6fff1;
+    background: var(--color-surface);
+    color: var(--color-text);
 }
 
 /* ---------- Botones de ícono ---------- */
+
 .button {
     display: grid;
     flex: 0 0 34px;
@@ -63,22 +72,27 @@
     width: 34px;
     height: 34px;
     padding: 6px;
-    border: 1px solid var(--glass-border, rgba(255, 255, 255, .18));
-    border-radius: 10px;
-    background: var(--glass-bg, rgba(255, 255, 255, .07));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .15);
+    border: 1px solid var(--color-border);
+    border-radius: 9px;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-soft);
     cursor: pointer;
-    transition: transform var(--ease, .18s ease), background-color var(--ease, .18s ease), border-color var(--ease, .18s ease);
+    transition:
+        transform .18s ease,
+        background-color .18s ease,
+        border-color .18s ease,
+        box-shadow .18s ease;
 }
 
 .button:hover {
     transform: scale(1.06);
-    border-color: var(--glass-border-hover, rgba(190, 255, 170, .5));
-    background: var(--tint-hover, rgba(90, 210, 100, .3));
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+    box-shadow: var(--shadow-soft);
 }
 
 .button:focus-visible {
-    outline: 2px solid var(--focus, #c9ffb5);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
 }
 
@@ -88,12 +102,23 @@
     object-fit: contain;
 }
 
+/* ---------- Responsive ---------- */
+
 @media (max-width: 850px) {
-    .torneo-editor__field { width: calc(100% - 20px); }
+    .torneo-editor__field {
+        width: calc(100% - 20px);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .torneo-editor__field,
-    .button { transition: none; }
-    .button:hover { transform: none; }
+    .button,
+    .input,
+    .select {
+        transition: none;
+    }
+
+    .button:hover {
+        transform: none;
+    }
 }

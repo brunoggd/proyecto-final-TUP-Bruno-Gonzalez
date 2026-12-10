@@ -4,4 +4,6 @@ export interface JugadorInscripto {
     nombre: string;
     apellido: string;
     email: string;
+
+    foto_perfil?: string | null;
 }

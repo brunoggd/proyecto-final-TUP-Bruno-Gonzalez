@@ -453,3 +453,43 @@ export const updateFoto = async (req: Request<IdParams>, res: Response) => {
         foto_torneo: nombreArchivo
     });
 };
+
+export const removeFoto = async (req: Request<IdParams>, res: Response) => {
+    const id = parseId(req.params.id);
+
+    if (!id) {
+        res.status(400).json({ error: 'ID inválido' });
+        return;
+    }
+
+    const torneo = await torneoModel.findById(id);
+
+    if (!torneo) {
+        res.status(404).json({ error: 'Torneo no encontrado' });
+        return;
+    }
+
+    const actualizado = await torneoModel.removeFoto(id);
+
+    if (!actualizado) {
+        res.status(404).json({ error: 'Torneo no encontrado' });
+        return;
+    }
+
+    // Eliminar el archivo físico después de actualizar la base de datos.
+    if (torneo.foto_torneo) {
+        const rutaFoto = path.join(
+            carpetaUploads,
+            path.basename(torneo.foto_torneo)
+        );
+
+        await unlink(rutaFoto).catch(error => {
+            console.error('No se pudo eliminar la foto del torneo:', error);
+        });
+    }
+
+    res.json({
+        mensaje: 'Foto del torneo eliminada correctamente',
+        foto_torneo: null
+    });
+};

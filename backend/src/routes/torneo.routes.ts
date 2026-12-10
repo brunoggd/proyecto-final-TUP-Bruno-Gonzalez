@@ -20,6 +20,7 @@ router.get('/:id',                 verificarToken, autorizarRoles('organizador',
 router.post('/',                   verificarToken, autorizarRoles('organizador'), upload.single('foto'),                         torneoController.create);
 router.post('/sorteo/:id',         verificarToken, autorizarRoles('organizador'), esPropietarioDelTorneo,                        torneoController.generarSorteo);
 router.put('/:id/foto',            verificarToken, autorizarRoles('organizador'), esPropietarioDelTorneo, upload.single('foto'), torneoController.updateFoto);
+router.delete('/:id/foto',         verificarToken, autorizarRoles('organizador'), esPropietarioDelTorneo,                        torneoController.removeFoto);
 router.put('/:id',                 verificarToken, autorizarRoles('organizador'), esPropietarioDelTorneo,                        torneoController.update);
 router.delete('/:id',              verificarToken, autorizarRoles('organizador'), esPropietarioDelTorneo,                        torneoController.remove);
 

@@ -62,4 +62,8 @@ export class PersonaService {
       }
     );
   }
+
+  deleteFotoPerfil(): Observable<{ mensaje: string; foto_perfil: null }> {
+    return this.http.delete<{ mensaje: string; foto_perfil: null }>(`${this.apiUrl}/perfil/foto`, { headers: this.getHeaders() });
+  }
 }

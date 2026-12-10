@@ -1,49 +1,74 @@
-/* Los tokens vienen de torneo-editor (:host); los valores tras la coma son
-   el respaldo por si este componente se usa suelto. */
 
 .jugador-inscripto-card {
+    box-sizing: border-box;
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    gap: 12px;
     width: min(17vw, 300px);
     min-width: 0;
+    min-height: 64px;
     padding: 10px 12px;
-    border: 1px solid var(--glass-border, rgba(255, 255, 255, .18));
+    border: 1px solid var(--color-border);
     border-radius: 14px;
-    background: linear-gradient(125deg, var(--tint, rgba(80, 190, 90, .18)), var(--glass-bg, rgba(255, 255, 255, .07)));
-    box-shadow: 0 4px 12px rgba(0, 0, 0, .14), inset 0 1px 0 rgba(255, 255, 255, .18);
-    text-align: center;
-    transition: transform var(--ease, .18s ease), border-color var(--ease, .18s ease), background-color var(--ease, .18s ease);
+    background: var(--color-surface-secondary);
+    box-shadow: var(--shadow-soft);
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
 }
 
 .jugador-inscripto-card:hover {
     transform: translateY(-2px);
-    border-color: var(--glass-border-hover, rgba(190, 255, 170, .5));
-    background: linear-gradient(125deg, var(--tint-hover, rgba(90, 210, 100, .3)), var(--glass-bg, rgba(255, 255, 255, .07)));
+    border-color: color-mix(in srgb, var(--color-primary), transparent 60%);
+    box-shadow: var(--shadow-soft);
+}
+
+.jugador-inscripto-card__photo {
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    background: var(--color-surface);
+    object-fit: cover;
 }
 
 .jugador-inscripto-card__title {
-    color: #fff;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    color: var(--color-text);
     font-family: 'title-4';
-    font-size: 1.2rem;
+    font-size: 1.05rem;
+    overflow-wrap: anywhere;
 }
 
 .button {
-    width: 15%;
-    height: 100%;
-    border: none;
-    background: none;
+    display: grid;
+    flex: 0 0 32px;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 6px;
+    border: 1px solid var(--color-border);
+    border-radius: 9px;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-soft);
     cursor: pointer;
-    transition: transform var(--ease, .18s ease), filter var(--ease, .18s ease);
+    transition:
+        transform .18s ease,
+        background-color .18s ease,
+        border-color .18s ease,
+        box-shadow .18s ease;
 }
 
 .button:hover {
-    transform: scale(1.1);
-    filter: brightness(1.5);
+    transform: scale(1.08);
+    border-color: var(--color-danger-border);
+    background: var(--color-danger-soft);
+    box-shadow: var(--shadow-soft);
 }
 
 .button:focus-visible {
-    outline: 2px solid var(--focus, #c9ffb5);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
 }
 
@@ -54,12 +79,19 @@
 }
 
 @media (max-width: 850px) {
-    .jugador-inscripto-card { width: min(100%, 420px); }
+    .jugador-inscripto-card {
+        width: min(100%, 420px);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .jugador-inscripto-card,
-    .button { transition: none; }
+    .button {
+        transition: none;
+    }
+
     .jugador-inscripto-card:hover,
-    .button:hover { transform: none; }
+    .button:hover {
+        transform: none;
+    }
 }

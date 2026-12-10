@@ -1,3 +1,9 @@
+
+:host {
+    display: block;
+    min-width: 0;
+}
+
 .partidos {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -14,91 +20,99 @@
     grid-template-columns: minmax(0, 1.4fr) minmax(330px, .9fr);
 }
 
-:host {
-    display: block;
-    min-width: 0;
-}
-
 .partidos--solo-lectura {
     width: 100%;
     height: 100%;
     max-height: none;
 }
 
+/* ---------- Rondas ---------- */
+
 .partidos__displayer {
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
     align-items: center;
-    text-align: center;
     flex-wrap: nowrap;
-    overflow-y: auto;
-    overflow-x: hidden;
+    gap: 10px;
     width: 100%;
     height: 100%;
     min-width: 0;
     min-height: 0;
-    gap: 10px;
     padding: 12px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    text-align: center;
     overscroll-behavior: contain;
     scrollbar-width: thin;
-    scrollbar-color: rgba(174, 207, 166, .42) transparent;
+    scrollbar-color: var(--color-border) transparent;
 }
 
 .partidos__displayer::-webkit-scrollbar {
-    width: 9px;
+    width: 8px;
 }
 
 .partidos__displayer::-webkit-scrollbar-track {
     margin-block: 8px;
     border-radius: 999px;
-    background: rgba(3, 20, 8, .35);
+    background: transparent;
 }
 
 .partidos__displayer::-webkit-scrollbar-thumb {
     border: 2px solid transparent;
     border-radius: 999px;
-    background: rgba(174, 207, 166, .42);
+    background: var(--color-border);
     background-clip: padding-box;
 }
 
-.partidos__displayer::-webkit-scrollbar-thumb:hover {
-    background: rgba(194, 232, 177, .72);
-    background-clip: padding-box;
-}
+/* ---------- Campeón ---------- */
 
 .partidos__campeon {
     display: flex;
+    flex: 0 0 auto;
     justify-content: center;
     align-items: center;
-    text-align: center;
-    width: 50%;
-    padding: 10px;
-    color: white;
-    font-size: 1.1rem;
+    width: min(80%, 500px);
+    padding: 12px;
+    border: 1px solid var(--color-champion-border);
+    border-radius: 12px;
+    background: linear-gradient(
+        135deg,
+        var(--color-champion-background),
+        var(--color-champion-background-end)
+    );
+    box-shadow: 0 3px 10px var(--color-champion-shadow);
+    color: var(--color-champion-text);
     font-family: 'title-3';
-    border-radius: 10px;
-    border: 2px solid rgb(255, 255, 94);
-    box-shadow: 0 2px 6px rgba(188, 188, 68, .25);
-    background: linear-gradient(35deg, rgb(60, 61, 0), rgb(50, 57, 5));
-    flex: 0 0 auto;
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-align: center;
 }
+
+/* ---------- Panel de ronda ---------- */
 
 .partidos__ronda {
     display: flex;
+    flex: 0 0 auto;
     flex-direction: column;
     justify-content: flex-start;
     align-items: center;
-    text-align: center;
+    gap: 10px;
     width: min(100%, 900px);
     min-width: 0;
     padding: 14px;
-    gap: 10px;
-    flex: 0 0 auto;
+    border: 1px solid var(--color-border);
     border-radius: 16px;
-    border: 1px solid rgba(184, 225, 173, .24);
-    background: linear-gradient(145deg, rgba(13, 57, 25, .92), rgba(8, 37, 17, .96));
-    box-shadow: inset 0 1px rgba(255, 255, 255, .035), 0 3px 10px rgba(0, 0, 0, .12);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-soft);
+    text-align: center;
+}
+
+.partidos__title {
+    margin: 0;
+    color: var(--color-text);
+    font-family: 'title-1';
+    font-size: 1.05rem;
 }
 
 .partidos__ronda app-partido-card {
@@ -108,6 +122,8 @@
     contain-intrinsic-size: auto 25vh;
 }
 
+/* ---------- Editor del partido ---------- */
+
 .partidos__editor {
     display: flex;
     justify-content: center;
@@ -116,17 +132,12 @@
     min-width: 0;
 }
 
-.partidos__title {
-    margin: 0;
-    color: #eaf4e6;
-    font-size: 1.05rem;
-    font-family: 'title-1';
-}
-
 .partidos--solo-lectura .partidos__displayer {
     height: 100%;
     max-height: none;
 }
+
+/* ---------- Responsive ---------- */
 
 @media (max-width: 850px) {
     .partidos {

@@ -1,3 +1,4 @@
+
 :host {
     display: block;
     width: 100%;
@@ -10,6 +11,7 @@
     height: 100%;
     place-items: center;
     padding: 16px;
+    background: var(--color-background);
 }
 
 .torneo-alta-form {
@@ -19,12 +21,13 @@
     height: min(920px, calc(100svh - 32px));
     min-height: 0;
     overflow: hidden;
-    border: 1px solid rgba(196, 238, 180, .18);
-    border-radius: 26px;
-    background: linear-gradient(145deg, rgba(18, 57, 28, .96), rgba(7, 27, 13, .98));
-    box-shadow: 0 24px 64px rgba(0, 0, 0, .34), inset 0 1px rgba(255, 255, 255, .1);
+    border: 1px solid var(--color-border);
+    border-radius: 24px;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-soft);
 }
 
+/* Encabezado */
 .torneo-alta__header {
     display: grid;
     flex: 0 0 auto;
@@ -32,8 +35,8 @@
     align-items: start;
     gap: 14px;
     padding: 28px clamp(22px, 5vw, 46px) 20px;
-    border-bottom: 1px solid rgba(196, 238, 180, .12);
-    background: linear-gradient(115deg, rgba(55, 126, 59, .22), transparent 72%);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
 }
 
 .back-button {
@@ -42,23 +45,23 @@
     height: 40px;
     place-items: center;
     padding: 8px;
-    border: 1px solid rgba(196, 238, 180, .22);
+    border: 1px solid var(--color-border);
     border-radius: 12px;
-    background: rgba(0, 0, 0, .12);
+    background: var(--color-surface-secondary);
     cursor: pointer;
     transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
 }
 
 .back-button:hover {
     transform: translateX(-2px);
-    border-color: rgba(196, 238, 180, .45);
-    background: rgba(255, 255, 255, .07);
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
 }
 
 .back-button:focus-visible,
 .wizard-button:focus-visible,
 .capacity-option input:focus-visible + label {
-    outline: 2px solid #9be27d;
+    outline: 2px solid var(--color-focus);
     outline-offset: 3px;
 }
 
@@ -68,11 +71,13 @@
     object-fit: contain;
 }
 
-.torneo-alta__heading { min-width: 0; }
+.torneo-alta__heading {
+    min-width: 0;
+}
 
 .torneo-alta__eyebrow {
     margin: 0 0 7px;
-    color: #9be27d;
+    color: var(--color-primary);
     font-size: .74rem;
     font-weight: 750;
     letter-spacing: .14em;
@@ -81,18 +86,19 @@
 
 .torneo-alta__title {
     margin: 0;
-    color: #f4f8ef;
+    color: var(--color-text);
     font-size: clamp(1.55rem, 4vw, 2.1rem);
     letter-spacing: -.035em;
 }
 
 .torneo-alta__description {
     margin: 8px 0 0;
-    color: #a9bea4;
+    color: var(--color-text-secondary);
     font-size: .9rem;
     line-height: 1.45;
 }
 
+/* Progreso */
 .torneo-alta__progress {
     display: grid;
     grid-column: 1 / -1;
@@ -105,7 +111,7 @@
     display: grid;
     gap: 8px;
     min-width: 0;
-    color: #789179;
+    color: var(--color-text-muted);
 }
 
 .torneo-alta__progress-row {
@@ -121,10 +127,10 @@
     height: 29px;
     flex: 0 0 29px;
     place-items: center;
-    border: 1px solid rgba(196, 238, 180, .25);
+    border: 1px solid var(--color-border);
     border-radius: 50%;
-    background: rgba(0, 0, 0, .14);
-    color: #a7bca2;
+    background: var(--color-surface-secondary);
+    color: var(--color-text-secondary);
     font-size: .78rem;
     font-weight: 700;
 }
@@ -140,26 +146,31 @@
 .torneo-alta__progress-line {
     height: 3px;
     border-radius: 99px;
-    background: rgba(196, 238, 180, .12);
+    background: var(--color-border);
 }
 
 .torneo-alta__progress-step.is-active,
-.torneo-alta__progress-step.is-done { color: #dcebd6; }
+.torneo-alta__progress-step.is-done {
+    color: var(--color-primary);
+}
 
 .torneo-alta__progress-step.is-active .torneo-alta__progress-number,
 .torneo-alta__progress-step.is-done .torneo-alta__progress-number {
-    border-color: rgba(155, 226, 125, .8);
-    background: rgba(85, 185, 77, .2);
-    color: #9be27d;
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
 }
 
 .torneo-alta__progress-step.is-done .torneo-alta__progress-number {
-    background: #55b94d;
-    color: #071609;
+    background: var(--color-primary);
+    color: var(--color-button-text);
 }
 
-.torneo-alta__progress-step.is-done .torneo-alta__progress-line { background: rgba(155, 226, 125, .6); }
+.torneo-alta__progress-step.is-done .torneo-alta__progress-line {
+    background: var(--color-primary);
+}
 
+/* Contenido */
 .torneo-alta__content {
     flex: 1 1 auto;
     min-height: 0;
@@ -169,11 +180,18 @@
     padding: clamp(24px, 5vw, 46px);
     overscroll-behavior: contain;
     scrollbar-width: thin;
-    scrollbar-color: rgba(155, 226, 125, .42) transparent;
+    scrollbar-color: var(--color-border) transparent;
 }
 
 .torneo-alta__content::-webkit-scrollbar {
     width: 8px;
+}
+
+.torneo-alta__content::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: var(--color-border);
+    background-clip: padding-box;
 }
 
 .torneo-alta__step {
@@ -188,23 +206,31 @@
 }
 
 @keyframes step-enter {
-    from { opacity: 0; transform: translateY(5px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .torneo-alta__step-title {
     margin: 0;
-    color: #f4f8ef;
+    color: var(--color-text);
     font-size: 1.35rem;
     letter-spacing: -.02em;
 }
 
 .torneo-alta__step-description {
     margin: 7px 0 26px;
-    color: #a9bea4;
+    color: var(--color-text-secondary);
     line-height: 1.5;
 }
 
+/* Campos */
 .torneo-alta__fields {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -218,44 +244,62 @@
     gap: 9px;
 }
 
-.torneo-alta__field--full { grid-column: 1 / -1; }
+.torneo-alta__field--full {
+    grid-column: 1 / -1;
+}
 
 .label {
-    color: #e0edda;
+    color: var(--color-text);
     font-size: .88rem;
     font-weight: 650;
 }
 
 .control {
+    box-sizing: border-box;
     width: 100%;
     min-height: 48px;
     padding: 12px 14px;
-    border: 1px solid rgba(196, 238, 180, .24);
-    border-radius: 13px;
+    border: 1px solid var(--color-border);
+    border-radius: 11px;
     outline: none;
-    background: rgba(2, 18, 8, .52);
-    color: #f4f8ef;
-    color-scheme: dark;
+    background: var(--color-background);
+    color: var(--color-text);
+    color-scheme: inherit;
     transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
 }
 
-.control::placeholder { color: #81947d; }
-.control:focus { border-color: rgba(155, 226, 125, .8); background: rgba(2, 18, 8, .72); box-shadow: 0 0 0 3px rgba(85, 185, 77, .15); }
-.control[aria-invalid="true"] { border-color: #ff9b8f; }
-.control option { background: #102d17; }
+.control::placeholder {
+    color: var(--color-text-muted);
+}
+
+.control:focus {
+    border-color: var(--color-focus);
+    background: var(--color-surface);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus), transparent 84%);
+}
+
+.control[aria-invalid="true"] {
+    border-color: var(--color-danger);
+}
+
+.control option {
+    background: var(--color-surface);
+    color: var(--color-text);
+}
 
 .field-hint {
-    color: #a9bea4;
+    color: var(--color-text-muted);
     font-size: .78rem;
     line-height: 1.4;
 }
 
 .error {
-    color: #ffaaa0;
+    color: var(--color-danger);
     font-size: .78rem;
     line-height: 1.35;
 }
 
+/* Cupo y formato */
 .torneo-alta__capacity {
     min-width: 0;
     margin: 0;
@@ -263,7 +307,9 @@
     border: 0;
 }
 
-.torneo-alta__capacity legend { padding: 0; }
+.torneo-alta__capacity legend {
+    padding: 0;
+}
 
 .capacity-grid {
     display: grid;
@@ -272,10 +318,21 @@
     gap: 12px;
 }
 
-.capacity-grid--format { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 620px; }
+.capacity-grid--format {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 620px;
+}
 
-.capacity-option { position: relative; min-width: 0; }
-.capacity-option input { position: absolute; opacity: 0; pointer-events: none; }
+.capacity-option {
+    position: relative;
+    min-width: 0;
+}
+
+.capacity-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
 
 .capacity-option label {
     display: grid;
@@ -283,21 +340,49 @@
     place-items: center;
     align-content: center;
     gap: 5px;
-    border: 1px solid rgba(196, 238, 180, .22);
-    border-radius: 15px;
-    background: rgba(2, 18, 8, .34);
-    color: #f4f8ef;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: var(--color-surface-secondary);
+    color: var(--color-text);
     cursor: pointer;
-    transition: border-color .18s ease, background-color .18s ease, transform .18s ease;
+    transition: border-color .18s ease, background-color .18s ease, transform .18s ease, box-shadow .18s ease;
 }
 
-.capacity-option label strong { font-size: 1.3rem; }
-.capacity-option label span { color: #a9bea4; font-size: .78rem; }
-.capacity-option--format label { min-height: 86px; padding: 10px; text-align: center; }
-.capacity-option--format label strong { font-size: 1rem; }
-.capacity-option--format label span { line-height: 1.35; }
-.capacity-option input:checked + label { transform: translateY(-2px); border-color: rgba(155, 226, 125, .75); background: rgba(85, 185, 77, .14); }
+.capacity-option label strong {
+    font-size: 1.3rem;
+}
 
+.capacity-option label span {
+    color: var(--color-text-secondary);
+    font-size: .78rem;
+}
+
+.capacity-option--format label {
+    min-height: 86px;
+    padding: 10px;
+    text-align: center;
+}
+
+.capacity-option--format label strong {
+    font-size: 1rem;
+}
+
+.capacity-option--format label span {
+    line-height: 1.35;
+}
+
+.capacity-option label:hover {
+    border-color: color-mix(in srgb, var(--color-primary), transparent 45%);
+}
+
+.capacity-option input:checked + label {
+    transform: translateY(-2px);
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary), transparent 88%);
+}
+
+/* Resumen */
 .summary-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -309,22 +394,38 @@
     min-width: 0;
     gap: 6px;
     padding: 14px 15px;
-    border: 1px solid rgba(196, 238, 180, .15);
-    border-radius: 14px;
-    background: rgba(255, 255, 255, .035);
+    border: 1px solid var(--color-border);
+    border-radius: 13px;
+    background: var(--color-surface-secondary);
 }
 
-.summary-item span { color: #a9bea4; font-size: .76rem; }
-.summary-item strong { overflow-wrap: anywhere; color: #f4f8ef; font-weight: 650; }
-.summary-item--full { grid-column: 1 / -1; }
+.summary-item span {
+    color: var(--color-text-muted);
+    font-size: .76rem;
+}
+
+.summary-item strong {
+    overflow-wrap: anywhere;
+    color: var(--color-text);
+    font-weight: 650;
+}
+
+.summary-item--full {
+    grid-column: 1 / -1;
+}
 
 .review-note {
     margin: 20px 0 0;
-    color: #a9bea4;
+    padding: 13px 15px;
+    border: 1px solid color-mix(in srgb, var(--color-primary), transparent 78%);
+    border-radius: 12px;
+    background: var(--color-primary-soft);
+    color: var(--color-text-secondary);
     font-size: .82rem;
     line-height: 1.5;
 }
 
+/* Pie */
 .torneo-alta__footer {
     display: flex;
     flex: 0 0 auto;
@@ -332,50 +433,73 @@
     align-items: center;
     gap: 14px;
     padding: 16px clamp(22px, 5vw, 46px);
-    border-top: 1px solid rgba(196, 238, 180, .12);
-    background: rgba(0, 0, 0, .12);
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
 }
 
-.torneo-alta__footer-side { display: flex; align-items: center; gap: 10px; }
-.torneo-alta__footer-side--end { justify-content: flex-end; }
+.torneo-alta__footer-side {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.torneo-alta__footer-side--end {
+    justify-content: flex-end;
+}
 
 .torneo-alta__step-count {
-    color: #a9bea4;
+    color: var(--color-text-muted);
     font-size: .8rem;
 }
 
 .wizard-button {
     min-height: 44px;
     padding: 10px 17px;
-    border: 1px solid rgba(196, 238, 180, .2);
-    border-radius: 12px;
-    background: rgba(255, 255, 255, .04);
-    color: #e5efe0;
+    border: 1px solid var(--color-border);
+    border-radius: 11px;
+    background: var(--color-surface);
+    color: var(--color-text);
     font-weight: 650;
     cursor: pointer;
-    transition: transform .16s ease, background-color .16s ease, border-color .16s ease;
+    transition: transform .16s ease, background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
 }
 
 .wizard-button:hover {
     transform: translateY(-1px);
-    border-color: rgba(196, 238, 180, .42);
-    background: rgba(255, 255, 255, .08);
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
 }
 
 .wizard-button--primary {
-    border-color: rgba(155, 226, 125, .55);
-    background: linear-gradient(135deg, #5bbb51, #2f873e);
-    color: #06170a;
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-button-text);
+    box-shadow: var(--shadow-soft);
 }
 
-.wizard-button--primary:hover { background: linear-gradient(135deg, #75d566, #3c9d49); }
-.wizard-button--quiet { border-color: transparent; background: transparent; color: #a9bea4; }
+.wizard-button--primary:hover {
+    border-color: var(--color-primary-hover);
+    background: var(--color-primary-hover);
+    box-shadow: var(--shadow-soft);
+}
 
+.wizard-button--quiet {
+    border-color: transparent;
+    background: transparent;
+    color: var(--color-text-secondary);
+}
+
+.wizard-button--quiet:hover {
+    border-color: var(--color-border);
+    background: var(--color-surface-secondary);
+}
+
+/* Vista previa de foto */
 .torneo-alta__foto-preview {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.75rem;
+    gap: .75rem;
     margin-bottom: 1.5rem;
 }
 
@@ -383,48 +507,169 @@
     width: 100%;
     max-width: 320px;
     max-height: 220px;
-    object-fit: cover;
+    border: 1px solid var(--color-border);
     border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    object-fit: cover;
 }
 
+/* Responsive */
 @media (max-width: 620px) {
-    .torneo-alta { padding: 10px; }
-    .torneo-alta-form { height: calc(100svh - 20px); border-radius: 21px; }
-    .torneo-alta__header { grid-template-columns: 36px minmax(0, 1fr) 10px; gap: 10px; padding: 20px 18px 15px; }
-    .back-button { width: 36px; height: 36px; padding: 7px; }
-    .torneo-alta__description { font-size: .82rem; }
-    .torneo-alta__progress { gap: 5px; margin-top: 8px; }
-    .torneo-alta__progress-step { justify-items: center; gap: 6px; }
-    .torneo-alta__progress-row { justify-content: center; }
-    .torneo-alta__progress-label { font-size: .65rem; text-align: center; }
-    .torneo-alta__progress-line { display: none; }
-    .torneo-alta__content { padding: 20px 17px; }
-    .torneo-alta__step-description { margin-bottom: 18px; }
-    .torneo-alta__fields { grid-template-columns: 1fr; gap: 14px; }
-    .torneo-alta__field--full { grid-column: auto; }
-    .torneo-alta__fields--dates { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .torneo-alta__fields--dates .torneo-alta__field--full { grid-column: 1 / -1; }
-    .torneo-alta__field { gap: 6px; }
-    .control { min-height: 42px; padding: 9px 11px; }
-    .capacity-grid { gap: 8px; }
-    .capacity-option label { min-height: 82px; }
-    .summary-grid { gap: 8px; }
-    .summary-item { padding: 11px 12px; }
-    .torneo-alta__footer { padding: 12px 14px; }
-    .wizard-button { min-height: 40px; padding: 8px 12px; }
-    .torneo-alta__footer-side .wizard-button--quiet { display: none; }
-    .torneo-alta__step-count { display: none; }
+    .torneo-alta {
+        padding: 10px;
+    }
+
+    .torneo-alta-form {
+        height: calc(100svh - 20px);
+        border-radius: 21px;
+    }
+
+    .torneo-alta__header {
+        grid-template-columns: 36px minmax(0, 1fr) 10px;
+        gap: 10px;
+        padding: 20px 18px 15px;
+    }
+
+    .back-button {
+        width: 36px;
+        height: 36px;
+        padding: 7px;
+    }
+
+    .torneo-alta__description {
+        font-size: .82rem;
+    }
+
+    .torneo-alta__progress {
+        gap: 5px;
+        margin-top: 8px;
+    }
+
+    .torneo-alta__progress-step {
+        justify-items: center;
+        gap: 6px;
+    }
+
+    .torneo-alta__progress-row {
+        justify-content: center;
+    }
+
+    .torneo-alta__progress-label {
+        font-size: .65rem;
+        text-align: center;
+    }
+
+    .torneo-alta__progress-line {
+        display: none;
+    }
+
+    .torneo-alta__content {
+        padding: 20px 17px;
+    }
+
+    .torneo-alta__step-description {
+        margin-bottom: 18px;
+    }
+
+    .torneo-alta__fields {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .torneo-alta__field--full {
+        grid-column: auto;
+    }
+
+    .torneo-alta__fields--dates {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .torneo-alta__fields--dates .torneo-alta__field--full {
+        grid-column: 1 / -1;
+    }
+
+    .torneo-alta__field {
+        gap: 6px;
+    }
+
+    .control {
+        min-height: 42px;
+        padding: 9px 11px;
+    }
+
+    .capacity-grid {
+        gap: 8px;
+    }
+
+    .capacity-option label {
+        min-height: 82px;
+    }
+
+    .summary-grid {
+        gap: 8px;
+    }
+
+    .summary-item {
+        padding: 11px 12px;
+    }
+
+    .torneo-alta__footer {
+        padding: 12px 14px;
+    }
+
+    .wizard-button {
+        min-height: 40px;
+        padding: 8px 12px;
+    }
+
+    .torneo-alta__footer-side .wizard-button--quiet {
+        display: none;
+    }
+
+    .torneo-alta__step-count {
+        display: none;
+    }
 }
 
 @media (max-height: 680px) {
-    .torneo-alta__header { padding-top: 16px; padding-bottom: 13px; }
-    .torneo-alta__progress { margin-top: 5px; }
-    .torneo-alta__content { padding-top: 18px; padding-bottom: 18px; }
-    .torneo-alta__step-description { margin-bottom: 15px; }
-    .torneo-alta__footer { padding-top: 10px; padding-bottom: 10px; }
+    .torneo-alta__header {
+        padding-top: 16px;
+        padding-bottom: 13px;
+    }
+
+    .torneo-alta__progress {
+        margin-top: 5px;
+    }
+
+    .torneo-alta__content {
+        padding-top: 18px;
+        padding-bottom: 18px;
+    }
+
+    .torneo-alta__step-description {
+        margin-bottom: 15px;
+    }
+
+    .torneo-alta__footer {
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .torneo-alta__step { animation: none; }
+    .torneo-alta__step {
+        animation: none;
+    }
+
+    .back-button,
+    .wizard-button,
+    .capacity-option label {
+        transition: none;
+    }
+
+    .back-button:hover,
+    .wizard-button:hover,
+    .capacity-option input:checked + label {
+        transform: none;
+    }
 }

@@ -133,6 +133,44 @@ export const updateMiFoto = async (req: RequestConPersona, res: Response) => {
     res.json({ mensaje: 'Foto de perfil actualizada correctamente', foto_perfil: nombreArchivo });
 };
 
+export const removeMiFoto = async (req: RequestConPersona, res: Response) => {
+    if (!req.persona) {
+        res.status(401).json({ error: 'Usuario no autenticado' });
+        return;
+    }
+
+    const perfil = await personaModel.findPerfilById(req.persona.id);
+
+    if (!perfil) {
+        res.status(404).json({ error: 'Perfil no encontrado' });
+        return;
+    }
+
+    const actualizado = await personaModel.removeFotoPerfil(req.persona.id);
+
+    if (!actualizado) {
+        res.status(404).json({ error: 'Perfil no encontrado' });
+        return;
+    }
+
+    // El archivo se elimina después de actualizar la base de datos.
+    if (perfil.foto_perfil) {
+        const rutaFoto = path.join(
+            carpetaUploads,
+            path.basename(perfil.foto_perfil)
+        );
+
+        await unlink(rutaFoto).catch(error => {
+            console.error('No se pudo eliminar la foto de perfil:', error);
+        });
+    }
+
+    res.json({
+        mensaje: 'Foto de perfil eliminada correctamente',
+        foto_perfil: null
+    });
+};
+
 function isPersonaInput(body: any): body is PersonaInput {
     return (
         typeof body?.nombre === 'string' && body.nombre.trim() !== '' &&

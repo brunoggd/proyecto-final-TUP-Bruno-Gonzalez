@@ -15,32 +15,38 @@
                         Iniciar sorteo
                     </button>
                 </div>
-            
                 <div class="torneo-editor__foto">
                     <h3>Foto del torneo</h3>
-            
+
                     <img [src]="vistaPreviaFoto || (torneo.foto_torneo ? urlBaseFotos + torneo.foto_torneo : 'tournamentLogo.png')"
-                        alt="Foto del torneo" class="torneo-editor__foto-preview">
-            
+                        alt="Foto del torneo" class="torneo-editor__foto-preview" (error)="usarFotoPredeterminada($event)">
+
                     <label for="nuevaFotoTorneo" class="torneo-editor__foto-label">
                         Seleccionar nueva foto
                     </label>
-            
-                    <input type="file" id="nuevaFotoTorneo" accept="image/jpeg,image/png,image/webp"
-                        (change)="seleccionarFoto($event)" hidden>
-            
+
+                    <input type="file" id="nuevaFotoTorneo" accept="image/jpeg,image/png,image/webp" (change)="seleccionarFoto($event)"
+                        [disabled]="subiendoFoto || eliminandoFoto" hidden>
+
                     <p class="torneo-editor__foto-hint">
                         JPG, PNG o WEBP. Tamaño máximo: 5 MB.
                     </p>
-            
+
                     <p class="torneo-editor__foto-error" *ngIf="errorFoto">
                         {{ errorFoto }}
                     </p>
-            
-                    <button type="button" class="torneo-editor__foto-save" (click)="guardarFoto()"
-                        [disabled]="!fotoSeleccionada || subiendoFoto">
-                        {{ subiendoFoto ? 'Guardando...' : 'Guardar nueva foto' }}
-                    </button>
+
+                    <div class="torneo-editor__foto-actions">
+                        <button type="button" class="torneo-editor__foto-save" (click)="guardarFoto()"
+                            [disabled]="!fotoSeleccionada || subiendoFoto || eliminandoFoto">
+                            {{ subiendoFoto ? 'Guardando...' : 'Guardar nueva foto' }}
+                        </button>
+
+                        <button type="button" class="torneo-editor__foto-delete" *ngIf="torneo.foto_torneo" (click)="eliminarFoto()"
+                            [disabled]="subiendoFoto || eliminandoFoto">
+                            {{ eliminandoFoto ? 'Eliminando...' : 'Eliminar foto' }}
+                        </button>
+                    </div>
                 </div>
             </div>
             <div class="torneo-editor__torneo-datos">

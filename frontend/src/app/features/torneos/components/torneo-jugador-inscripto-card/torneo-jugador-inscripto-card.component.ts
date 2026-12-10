@@ -1,3 +1,4 @@
+
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { JugadorInscripto } from '../../../../core/interfaces/jugador-inscripto';
 
@@ -12,9 +13,22 @@ export class TorneoJugadorInscriptoCardComponent {
 
   @Output() eliminarJugador = new EventEmitter<number>();
 
+  readonly urlBaseFotos = 'http://localhost:3000/uploads/';
+  readonly fotoPredeterminada = 'usuario.png';
+
+  fotoPerfilUrl = this.fotoPredeterminada;
+
+  ngOnChanges(): void {
+    this.fotoPerfilUrl = this.jugador?.foto_perfil
+      ? `${this.urlBaseFotos}${this.jugador.foto_perfil}`
+      : this.fotoPredeterminada;
+  }
+
+  usarFotoPredeterminada(): void {
+    this.fotoPerfilUrl = this.fotoPredeterminada;
+  }
+
   eliminar(): void {
-    // console.log(`ID INSCRIPCION DEL JUGADOR ${this.jugador.nombre} ${this.jugador.apellido}: ${this.jugador.id_inscripcion}`);
-    
     this.eliminarJugador.emit(this.jugador.id_inscripcion);
   }
 }

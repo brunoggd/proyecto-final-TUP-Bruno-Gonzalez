@@ -1,4 +1,23 @@
+
 <div class="jugador-inscripto-card">
-    <p class="jugador-inscripto-card__title"> {{ jugador.nombre }} {{ jugador.apellido }} </p>
-    <button class="button" (click)="eliminar()" *ngIf="sePuedeBorrar"><img src="eliminar.png" alt="delete" class="img"></button>
+    <img
+        class="jugador-inscripto-card__photo"
+        [src]="fotoPerfilUrl"
+        (error)="usarFotoPredeterminada()"
+        alt="Foto de perfil del jugador"
+    >
+
+    <p class="jugador-inscripto-card__title">
+        {{ jugador.nombre }} {{ jugador.apellido }}
+    </p>
+
+    <button
+        class="button"
+        type="button"
+        (click)="eliminar()"
+        *ngIf="sePuedeBorrar"
+        aria-label="Eliminar inscripción"
+    >
+        <img src="eliminar.png" alt="" class="img">
+    </button>
 </div>

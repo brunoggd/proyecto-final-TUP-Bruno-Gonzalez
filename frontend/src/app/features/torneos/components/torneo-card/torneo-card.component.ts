@@ -43,4 +43,12 @@ export class TorneoCardComponent {
   get fotoTorneoUrl(): string {
     return this.torneo.foto_torneo ? this.urlBaseFotos + this.torneo.foto_torneo : 'tournamentLogo.png';
   }
+
+  usarFotoPredeterminada(event: Event): void {
+    const imagen = event.target as HTMLImageElement;
+
+    if (!imagen.src.endsWith('/tournamentLogo.png')) {
+      imagen.src = 'tournamentLogo.png';
+    }
+  }
 }

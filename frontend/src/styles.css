@@ -1,55 +1,259 @@
-/* You can add global styles to this file, and also import other style files */
-*, *::before, *::after {
+
+/* =====================================================
+   1. VARIABLES DE TEMA
+===================================================== */
+
+/* ---------- Tema claro ---------- */
+
+:root[data-theme='claro'] {
+    --color-primary: #4f8b65;
+    --color-primary-hover: #3d7552;
+    --color-primary-soft: #e8f2eb;
+
+    --color-background: #f5f7f5;
+    --color-surface: #ffffff;
+    --color-surface-secondary: #edf2ee;
+
+    --color-text: #26332b;
+    --color-text-secondary: #68766d;
+    --color-text-muted: #8b978f;
+
+    --color-border: #dce5de;
+
+    --shadow-soft: 0 4px 14px rgba(35, 60, 43, .08);
+
+    --color-button-text: #ffffff;
+    --color-focus: #6ca982;
+
+    --font-family-base: sans-serif;
+
+    /* Ganador */
+    --color-winner-background: #e8f4e9;
+    --color-winner-border: #c4dfc9;
+    --color-winner-text: #28623b;
+    --color-winner-star: #39844e;
+
+    /* Estados de torneo */
+    --color-status-open: #39844e;
+    --color-status-open-soft: rgba(57, 132, 78, .09);
+
+    --color-status-progress: #a96528;
+    --color-status-progress-soft: rgba(189, 112, 46, .09);
+
+    --color-status-finished: #68766d;
+    --color-status-finished-soft: rgba(104, 118, 109, .09);
+
+    /* Acciones destructivas */
+    --color-danger: #a94436;
+    --color-danger-soft: rgba(169, 68, 54, .07);
+    --color-danger-border: rgba(169, 68, 54, .24);
+    --color-danger-hover: rgba(169, 68, 54, .13);
+    --color-danger-focus: rgba(169, 68, 54, .3);
+
+    /* Progreso */
+    --color-progress-end: #8fbd83;
+
+    /* Campeón del torneo */
+    --color-champion-background: #fff8df;
+    --color-champion-background-end: #f8edc6;
+    --color-champion-border: #d6b75c;
+    --color-champion-text: #765719;
+    --color-champion-shadow: rgba(145, 112, 35, .12);
+
+    color-scheme: light;
+}
+
+
+/* ---------- Tema oscuro ---------- */
+
+:root[data-theme='oscuro'] {
+    --color-primary: #80b991;
+    --color-primary-hover: #9acba8;
+    --color-primary-soft: #293e30;
+
+    --color-background: #141b16;
+    --color-surface: #1d2821;
+    --color-surface-secondary: #27352c;
+
+    --color-text: #e6eee8;
+    --color-text-secondary: #b0beb4;
+    --color-text-muted: #87958b;
+
+    --color-border: #394a3e;
+
+    --shadow-soft: 0 4px 14px rgba(0, 0, 0, .22);
+
+    --color-button-text: #17231a;
+    --color-focus: #9acba8;
+
+    --font-family-base: sans-serif;
+
+    /* Ganador */
+    --color-winner-background: #293e30;
+    --color-winner-border: #426c4e;
+    --color-winner-text: #b8dfc1;
+    --color-winner-star: #a8d6b3;
+
+    /* Estados de torneo */
+    --color-status-open: #8fd5a0;
+    --color-status-open-soft: rgba(143, 213, 160, .12);
+
+    --color-status-progress: #f0b17f;
+    --color-status-progress-soft: rgba(240, 177, 127, .12);
+
+    --color-status-finished: #a0afa5;
+    --color-status-finished-soft: rgba(160, 175, 165, .12);
+
+    /* Acciones destructivas */
+    --color-danger: #f08e83;
+    --color-danger-soft: rgba(240, 142, 131, .10);
+    --color-danger-border: rgba(240, 142, 131, .28);
+    --color-danger-hover: rgba(240, 142, 131, .17);
+    --color-danger-focus: rgba(240, 142, 131, .35);
+
+    /* Progreso */
+    --color-progress-end: #8fd5a0;
+
+    /* Campeón del torneo */
+    --color-champion-background: #40391f;
+    --color-champion-background-end: #514526;
+    --color-champion-border: #b99b4d;
+    --color-champion-text: #f2d98f;
+    --color-champion-shadow: rgba(0, 0, 0, .22);
+
+    color-scheme: dark;
+}
+
+
+/* =====================================================
+   2. RESETEO Y CONFIGURACIÓN GENERAL
+===================================================== */
+
+*,
+*::before,
+*::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: sans-serif;
-    background-repeat: no-repeat;
 }
 
 html {
     scroll-behavior: smooth;
 }
 
+body {
+    min-height: 100vh;
+    font-family: var(--font-family-base);
+    color: var(--color-text);
+    background-color: var(--color-background);
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+
+/* =====================================================
+   3. ENLACES Y BOTONES GLOBALES
+===================================================== */
+
+/* Enlace con apariencia de botón */
+
 .a-1 {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
     text-decoration: none;
-    background-color: rgba(255, 255, 255, 0.118);
-    border: 2px solid white;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
     border-radius: 10px;
+
     padding: 10px;
-    color: rgba(255, 255, 255, 0.698);
     margin-top: 15px;
-    transition: transform .18s ease, background-color .18s ease;
+
+    color: var(--color-text-secondary);
+
+    box-shadow: var(--shadow-soft);
+
+    transition:
+        transform .18s ease,
+        background-color .18s ease,
+        border-color .18s ease,
+        color .18s ease;
 }
 
 .a-1:hover {
     transform: translateY(-3px);
-    background-color: rgba(255, 255, 255, 0.261);
+    background-color: var(--color-surface-secondary);
+    border-color: var(--color-primary);
+    color: var(--color-primary-hover);
     cursor: pointer;
+}
+
+
+/* Botones de registro e inicio de sesión */
+
+.register-button,
+.login-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid var(--color-primary);
+    border-radius: 10px;
+
+    padding: 10px;
+
+    cursor: pointer;
+
+    transition:
+        transform .18s ease,
+        background-color .18s ease,
+        box-shadow .18s ease;
 }
 
 .register-button {
-    background-color: #d3ffada9;
-    border: 2px solid #c3ff8e;
-    border-radius: 10px;
-    padding: 10px;
-    color: #4f693a;
-    transition: transform .18s ease;
+    background-color: var(--color-primary);
+    color: var(--color-button-text);
 }
 
 .login-button {
-    background-color: #bfff874d;
-    border: 2px solid #c3ff8e;
-    border-radius: 10px;
-    padding: 10px;
-    color: #c3ff8e;
-    transition: transform .18s ease;
+    background-color: var(--color-primary-soft);
+    color: var(--color-primary-hover);
 }
 
-.register-button:hover, .login-button:hover {
-    transform: scale(1.1);
-    cursor: pointer;
+.register-button:hover,
+.login-button:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-soft);
 }
+
+.register-button:hover {
+    background-color: var(--color-primary-hover);
+}
+
+.login-button:hover {
+    background-color: var(--color-primary-soft);
+}
+
+
+/* Accesibilidad: indicador de foco */
+
+.a-1:focus-visible,
+.register-button:focus-visible,
+.login-button:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+}
+
+
+/* =====================================================
+   4. FUENTES PERSONALIZADAS
+===================================================== */
 
 @font-face {
     font-family: "title-1";
@@ -80,6 +284,11 @@ html {
     src: url("fonts/IntelOneMono-VariableFont_wght.ttf") format("truetype");
     font-weight: 400;
 }
+
+
+/* =====================================================
+   5. ANIMACIONES GLOBALES
+===================================================== */
 
 @keyframes fade-in {
     from {
@@ -112,5 +321,16 @@ html {
 
     to {
         transform: rotate(360deg);
+    }
+}
+
+
+/* =====================================================
+   6. MOVIMIENTO REDUCIDO
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
     }
 }

@@ -108,6 +108,7 @@
 
         <!-- Vista del organizador propietario -->
         <app-torneo-editor
+            #torneoEditor
             *ngIf="!modalSoloLectura"
             [torneo]="torneoSeleccionado"
             [jugadoresInscriptos]="jugadoresInscriptos"
@@ -116,6 +117,7 @@
             [subiendoFoto]="fotoSubiendoTorneo"
             (torneoModificado)="guardarCambios($event)"
             (fotoModificada)="actualizarFotoTorneo($event)"
+            (fotoEliminada)="eliminarFotoTorneo(torneoEditor)"
             (inscripcionEliminada)="eliminarInscripcion($event)"
             (iniciarSorteo)="iniciarSorteo($event)"
             (partidosActualizados)="actualizarPartidos($event)"

@@ -1,19 +1,112 @@
+/* =====================================================
+    1. TARJETA DE USUARIO
+===================================================== */
+
 .usuario-card {
     position: relative;
     z-index: 5;
+
     display: flex;
     flex-direction: row;
     justify-content: space-evenly;
     align-items: center;
     justify-self: flex-end;
-    text-align: center;
-    width: 65%;
-    padding: 10px;
-    border-radius: 10px;
-    border: 2px solid rgba(0, 73, 0, 0.405);
-    background: rgba(0, 58, 0, 0.266);
+
+    width: min(100%, 520px);
+    min-width: 0;
+    gap: 12px;
     margin-top: 10px;
+    padding: 10px 14px;
+
+    text-align: center;
+
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-soft);
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
 }
+
+.user-img {
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+
+    object-fit: cover;
+
+    border: 2px solid var(--color-border);
+    border-radius: 50%;
+    background: var(--color-surface-secondary);
+}
+
+.usuario-card__title {
+    margin: 0;
+    color: var(--color-text);
+    font-size: .9rem;
+    font-family: "title-3";
+}
+
+
+/* =====================================================
+    2. INDICADORES DE ROL
+===================================================== */
+
+.rol-ball {
+    flex: 0 0 10px;
+    width: 10px;
+    height: 10px;
+
+    border-radius: 50%;
+    background: var(--color-text-muted);
+
+    animation: change-1 2.5s ease-in-out infinite;
+}
+
+.organizador {
+    background: #38bdf8;
+    box-shadow: 0 0 5px rgba(56, 189, 248, .55);
+}
+
+.jugador {
+    background: #65a94b;
+    box-shadow: 0 0 5px rgba(101, 169, 75, .55);
+}
+
+.espectador {
+    background: #929da2;
+    box-shadow: 0 0 5px rgba(146, 157, 162, .45);
+}
+
+.rol-organizador-title {
+    color: #0284c7;
+}
+
+.rol-jugador-title {
+    color: #4f8b35;
+}
+
+.rol-espectador-title {
+    color: #687780;
+}
+
+:root[data-theme='oscuro'] .rol-organizador-title {
+    color: #7dd3fc;
+}
+
+:root[data-theme='oscuro'] .rol-jugador-title {
+    color: #a3d977;
+}
+
+:root[data-theme='oscuro'] .rol-espectador-title {
+    color: #b0bec5;
+}
+
+
+/* =====================================================
+    3. BOTÓN DEL MENÚ
+===================================================== */
 
 .usuario-card__menu-button {
     display: grid;
@@ -21,42 +114,60 @@
     width: 34px;
     height: 34px;
     place-items: center;
+
     padding: 0 0 7px;
-    color: #e6f2e3;
+
+    color: var(--color-text-secondary);
     font: inherit;
     font-size: 1.7rem;
     line-height: 1;
+
     cursor: pointer;
-    border: 1px solid rgba(200, 231, 190, .22);
+
+    border: 1px solid var(--color-border);
     border-radius: 11px;
-    background: rgba(255, 255, 255, .06);
-    transition: background-color .18s ease, border-color .18s ease;
+    background: var(--color-surface-secondary);
+
+    transition:
+        background-color .18s ease,
+        border-color .18s ease,
+        color .18s ease;
 }
 
 .usuario-card__menu-button:hover,
 .usuario-card__menu-button[aria-expanded="true"] {
-    border-color: rgba(177, 224, 154, .55);
-    background: rgba(109, 170, 87, .2);
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+    color: var(--color-primary-hover);
 }
 
 .usuario-card__menu-button:focus-visible,
 .usuario-card__dropdown-item:focus-visible {
-    outline: 2px solid #b7f7a6;
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
 }
+
+
+/* =====================================================
+    4. MENÚ DESPLEGABLE
+===================================================== */
 
 .usuario-card__dropdown {
     position: absolute;
     z-index: 20;
     top: calc(100% + 8px);
     right: 0;
+
     width: max-content;
     min-width: 190px;
     padding: 6px;
-    border: 1px solid rgba(190, 225, 177, .24);
+
+    border: 1px solid var(--color-border);
     border-radius: 14px;
-    background: rgba(12, 37, 20, .98);
-    box-shadow: 0 14px 30px rgba(0, 0, 0, .32);
+
+    background: var(--color-surface);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, .16);
+
     animation: usuario-menu-in .14s ease-out;
 }
 
@@ -64,36 +175,52 @@
     display: flex;
     align-items: center;
     gap: 10px;
+
     width: 100%;
     min-height: 42px;
     padding: 9px 11px;
-    color: #f1e1dc;
+
+    color: var(--color-text-secondary);
     font: inherit;
     font-size: .88rem;
     text-align: left;
+
     cursor: pointer;
+
     border: 0;
     border-radius: 9px;
     background: transparent;
-    transition: background-color .16s ease, color .16s ease;
+
+    transition:
+        background-color .16s ease,
+        color .16s ease;
 }
 
 .usuario-card__dropdown-item:hover {
-    color: #fff;
-    background: rgba(166, 77, 60, .24);
+    color: #a13f35;
+    background: #fff0ed;
 }
 
 .usuario-card__dropdown-item:first-child {
-    color: #e1f2d9;
+    color: var(--color-primary-hover);
 }
 
 .usuario-card__dropdown-item:first-child:hover {
-    background: rgba(109, 170, 87, .18);
+    background: var(--color-primary-soft);
+}
+
+/* Opción de cambio de tema */
+
+.usuario-card__dropdown-item--theme:hover {
+    color: var(--color-primary-hover);
+    background: var(--color-primary-soft);
 }
 
 .usuario-card__dropdown-item svg {
+    flex: 0 0 18px;
     width: 18px;
     height: 18px;
+
     fill: none;
     stroke: currentColor;
     stroke-width: 1.8;
@@ -101,83 +228,160 @@
     stroke-linejoin: round;
 }
 
+:root[data-theme='oscuro'] .usuario-card__dropdown-item:hover {
+    color: #ffaaa0;
+    background: rgba(161, 63, 53, .16);
+}
+
+
+/* =====================================================
+    5. FONDO DEL MODAL DE PERFIL
+===================================================== */
+
 .perfil-modal-backdrop {
     position: fixed;
     z-index: 1300;
     inset: 0;
+
     display: grid;
     place-items: center;
+
     padding: 20px;
-    background: rgba(2, 14, 6, .76);
+
+    background: rgba(10, 16, 12, .72);
+
     backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+
     animation: usuario-menu-in .16s ease-out;
 }
 
+
+/* =====================================================
+    6. MODAL DE PERFIL
+===================================================== */
+
 .perfil-modal {
     position: relative;
+
     width: min(560px, 100%);
     max-height: min(90vh, 760px);
     overflow-y: auto;
+
     padding: clamp(22px, 4vw, 34px);
-    color: #edf6eb;
-    border: 1px solid rgba(187, 224, 178, .24);
+
+    color: var(--color-text);
+
+    border: 1px solid var(--color-border);
     border-radius: 24px;
-    background: linear-gradient(150deg, rgba(20, 57, 37, .99), rgba(9, 30, 21, .99));
-    box-shadow: 0 24px 70px rgba(0, 0, 0, .48), inset 0 1px rgba(255, 255, 255, .08);
+
+    background: var(--color-surface);
+
+    box-shadow:
+        0 24px 70px rgba(0, 0, 0, .3),
+        inset 0 1px rgba(255, 255, 255, .04);
 }
 
 .perfil-modal__close {
     position: absolute;
     top: 15px;
     right: 17px;
+
+    display: grid;
+    place-items: center;
+
     width: 38px;
     height: 38px;
-    color: #d9e9d4;
+
+    color: var(--color-text-secondary);
     font-size: 1.6rem;
+    line-height: 1;
+
     cursor: pointer;
-    border: 1px solid rgba(194, 226, 184, .2);
+
+    border: 1px solid var(--color-border);
     border-radius: 50%;
-    background: rgba(255, 255, 255, .055);
+    background: var(--color-surface-secondary);
+
+    transition:
+        background-color .18s ease,
+        color .18s ease;
 }
 
-.perfil-modal__header { margin-bottom: 24px; padding-right: 36px; }
-.perfil-modal__eyebrow { color: #9dc494; font-size: .72rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
-.perfil-modal__header h2 { margin: 6px 0; color: #f4f8f1; font-size: clamp(1.5rem, 4vw, 2rem); }
-.perfil-modal__header p { margin: 0; color: #b8cbb8; font-size: .9rem; }
+.perfil-modal__close:hover {
+    color: var(--color-text);
+    background: var(--color-primary-soft);
+}
+
+.perfil-modal__header {
+    margin-bottom: 24px;
+    padding-right: 36px;
+}
+
+.perfil-modal__eyebrow {
+    color: var(--color-primary);
+    font-size: .72rem;
+    font-weight: 750;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+.perfil-modal__header h2 {
+    margin: 6px 0;
+    color: var(--color-text);
+    font-size: clamp(1.5rem, 4vw, 2rem);
+}
+
+.perfil-modal__header p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: .9rem;
+}
+
+
+/* =====================================================
+    7. FOTO DE PERFIL
+===================================================== */
 
 .perfil-modal__photo {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 12px;
+
     margin-bottom: 24px;
 }
 
 .perfil-modal__photo img {
     width: 110px;
     height: 110px;
+
     object-fit: cover;
-    border: 3px solid rgba(169, 213, 143, .65);
+
+    border: 3px solid var(--color-primary-soft);
     border-radius: 50%;
-    background: rgba(3, 18, 8, .48);
-    box-shadow: 0 5px 18px rgba(0, 0, 0, .25);
+
+    background: var(--color-surface-secondary);
+
+    box-shadow: 0 5px 18px rgba(0, 0, 0, .16);
 }
 
 .perfil-modal__photo label {
-    color: #b8e49d;
+    color: var(--color-primary-hover);
     font-size: .85rem;
     font-weight: 700;
     cursor: pointer;
+
     transition: color .16s ease;
 }
 
 .perfil-modal__photo label:hover {
-    color: #e1f2d9;
+    color: var(--color-primary);
 }
 
 .perfil-modal__photo input[type="file"] {
     max-width: 100%;
-    color: #b8cbb8;
+    color: var(--color-text-secondary);
     font: inherit;
     font-size: .75rem;
 }
@@ -185,19 +389,27 @@
 .perfil-modal__photo button {
     min-height: 38px;
     padding: 8px 18px;
-    color: #102515;
+
+    color: var(--color-button-text);
     font: inherit;
     font-size: .82rem;
     font-weight: 700;
+
     cursor: pointer;
-    border: 1px solid #9ecb83;
+
+    border: 1px solid var(--color-primary);
     border-radius: 10px;
-    background: linear-gradient(135deg, #b8e49d, #8fc477);
-    transition: opacity .16s ease, transform .16s ease;
+    background: var(--color-primary);
+
+    transition:
+        opacity .16s ease,
+        transform .16s ease,
+        background-color .16s ease;
 }
 
 .perfil-modal__photo button:hover:not(:disabled) {
     transform: translateY(-1px);
+    background: var(--color-primary-hover);
 }
 
 .perfil-modal__photo button:disabled {
@@ -208,25 +420,248 @@
 .perfil-modal__photo input[type="file"]::file-selector-button {
     margin-right: 10px;
     padding: 8px 12px;
-    color: #e1f2d9;
+
+    color: var(--color-text-secondary);
     font: inherit;
     font-size: .78rem;
     font-weight: 650;
+
     cursor: pointer;
-    border: 1px solid rgba(190, 225, 177, .24);
+
+    border: 1px solid var(--color-border);
     border-radius: 9px;
-    background: rgba(255, 255, 255, .06);
-    transition: background-color .16s ease, border-color .16s ease;
+    background: var(--color-surface-secondary);
+
+    transition:
+        background-color .16s ease,
+        border-color .16s ease;
 }
 
 .perfil-modal__photo input[type="file"]::file-selector-button:hover {
-    border-color: rgba(177, 224, 154, .55);
-    background: rgba(109, 170, 87, .2);
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
 }
+
+.perfil-modal__photo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 9px;
+}
+
+.perfil-modal__photo-actions button {
+    min-width: 115px;
+}
+
+.perfil-modal__photo-delete {
+    color: var(--color-danger) !important;
+    border-color: var(--color-danger-border) !important;
+    background: var(--color-danger-soft) !important;
+}
+
+.perfil-modal__photo-delete:hover:not(:disabled) {
+    background: var(--color-danger-hover) !important;
+}
+
+.perfil-modal__photo-actions button:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+}
+
+
+/* =====================================================
+    8. CAMPOS DEL FORMULARIO
+===================================================== */
+
+.perfil-modal__fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.perfil-modal__field {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 7px;
+
+    color: var(--color-text-secondary);
+    font-size: .82rem;
+    font-weight: 650;
+}
+
+.perfil-modal__field input {
+    width: 100%;
+    min-height: 44px;
+
+    padding: 10px 12px;
+
+    color: var(--color-text);
+    font: inherit;
+    font-size: .92rem;
+
+    border: 1px solid var(--color-border);
+    border-radius: 11px;
+    outline: none;
+
+    background: var(--color-surface);
+    transition:
+        border-color .16s ease,
+        box-shadow .16s ease;
+}
+
+.perfil-modal__field input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(128, 185, 145, .16);
+}
+
+.perfil-modal__field input[readonly] {
+    color: var(--color-text-muted);
+    background: var(--color-surface-secondary);
+}
+
+
+/* =====================================================
+    9. TIPO DE CUENTA
+===================================================== */
+
+.perfil-modal__account-type {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    margin-top: 18px;
+    padding: 13px 15px;
+
+    border: 1px solid var(--color-border);
+    border-radius: 13px;
+    background: var(--color-surface-secondary);
+}
+
+.perfil-modal__account-type > span {
+    color: var(--color-text-muted);
+    font-size: .72rem;
+}
+
+.perfil-modal__account-type strong {
+    color: var(--color-primary-hover);
+    font-size: .9rem;
+}
+
+.perfil-modal__account-type small {
+    color: var(--color-text-secondary);
+    font-size: .72rem;
+    line-height: 1.4;
+}
+
+
+/* =====================================================
+    10. ERRORES Y ACCIONES
+===================================================== */
+
+.perfil-modal__error {
+    margin: 15px 0 0;
+    padding: 10px 12px;
+
+    color: #a13f35;
+    font-size: .83rem;
+
+    border: 1px solid #f0c7c1;
+    border-radius: 10px;
+    background: #fff0ed;
+}
+
+:root[data-theme='oscuro'] .perfil-modal__error {
+    color: #ffaaa0;
+    border-color: #713e39;
+    background: #3b2725;
+}
+
+.perfil-modal__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+
+    margin-top: 24px;
+}
+
+.perfil-modal__actions button {
+    min-height: 42px;
+    padding: 9px 15px;
+
+    font: inherit;
+    font-size: .83rem;
+    font-weight: 700;
+
+    cursor: pointer;
+    border-radius: 11px;
+
+    transition:
+        background .16s ease,
+        border-color .16s ease,
+        opacity .16s ease;
+}
+
+.perfil-modal__cancel {
+    color: var(--color-text-secondary);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+}
+
+.perfil-modal__cancel:hover:not(:disabled) {
+    background: var(--color-surface-secondary);
+}
+
+.perfil-modal__save {
+    color: var(--color-button-text);
+    border: 1px solid var(--color-primary);
+    background: var(--color-primary);
+}
+
+.perfil-modal__save:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+}
+
+.perfil-modal__actions button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+
+/* =====================================================
+    11. CARGA Y SPINNER
+===================================================== */
+
+.perfil-modal__loading {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    padding: 30px 0;
+
+    color: var(--color-text-secondary);
+    font-size: .9rem;
+}
+
+.perfil-modal__spinner {
+    width: 18px;
+    height: 18px;
+
+    border: 2px solid var(--color-border);
+    border-top-color: var(--color-primary);
+    border-radius: 50%;
+
+    animation: perfil-spin .7s linear infinite;
+}
+
+
+/* =====================================================
+    12. SCROLLBAR
+===================================================== */
 
 .perfil-modal {
     scrollbar-width: thin;
-    scrollbar-color: rgba(157, 196, 148, .55) rgba(3, 18, 8, .35);
+    scrollbar-color: var(--color-text-muted) var(--color-surface-secondary);
 }
 
 .perfil-modal::-webkit-scrollbar {
@@ -236,99 +671,48 @@
 .perfil-modal::-webkit-scrollbar-track {
     margin: 12px 0;
     border-radius: 10px;
-    background: rgba(3, 18, 8, .35);
+    background: var(--color-surface-secondary);
 }
 
 .perfil-modal::-webkit-scrollbar-thumb {
     border: 2px solid transparent;
     border-radius: 10px;
-    background: rgba(157, 196, 148, .55);
+    background: var(--color-text-muted);
     background-clip: padding-box;
 }
 
 .perfil-modal::-webkit-scrollbar-thumb:hover {
-    background: rgba(177, 224, 154, .8);
+    background: var(--color-primary);
     background-clip: padding-box;
 }
 
-.perfil-modal__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.perfil-modal__field { display: flex; min-width: 0; flex-direction: column; gap: 7px; color: #cadac7; font-size: .82rem; font-weight: 650; }
-.perfil-modal__field input { width: 100%; min-height: 44px; box-sizing: border-box; padding: 10px 12px; color: #f1f6ee; font: inherit; font-size: .92rem; border: 1px solid rgba(172, 209, 160, .24); border-radius: 11px; outline: none; background: rgba(3, 18, 8, .48); }
-.perfil-modal__field input:focus { border-color: #a9d58f; box-shadow: 0 0 0 3px rgba(169, 213, 143, .13); }
-.perfil-modal__field input[readonly] { color: #aab9a7; background: rgba(255, 255, 255, .04); }
 
-.perfil-modal__account-type { display: flex; flex-direction: column; gap: 5px; margin-top: 18px; padding: 13px 15px; border: 1px solid rgba(172, 209, 160, .16); border-radius: 13px; background: rgba(255, 255, 255, .035); }
-.perfil-modal__account-type > span { color: #9db49d; font-size: .72rem; }
-.perfil-modal__account-type strong { color: #d9f1c9; font-size: .9rem; }
-.perfil-modal__account-type small { color: #aebead; font-size: .72rem; line-height: 1.4; }
+/* =====================================================
+    13. ANIMACIONES
+===================================================== */
 
-.perfil-modal__error { margin: 15px 0 0; padding: 10px 12px; color: #ffd2c9; font-size: .83rem; border: 1px solid rgba(238, 142, 123, .25); border-radius: 10px; background: rgba(153, 58, 43, .16); }
-.perfil-modal__actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
-.perfil-modal__actions button { min-height: 42px; padding: 9px 15px; font: inherit; font-size: .83rem; font-weight: 700; cursor: pointer; border-radius: 11px; transition: background .16s ease, border-color .16s ease, opacity .16s ease; }
-.perfil-modal__cancel { color: #d7e4d4; border: 1px solid rgba(195, 220, 188, .2); background: rgba(255, 255, 255, .045); }
-.perfil-modal__save { color: #102515; border: 1px solid #9ecb83; background: linear-gradient(135deg, #b8e49d, #8fc477); }
-.perfil-modal__actions button:disabled { opacity: .55; cursor: not-allowed; }
-.perfil-modal__loading { display: flex; align-items: center; gap: 11px; padding: 30px 0; color: #bfd1bb; font-size: .9rem; }
-.perfil-modal__spinner { width: 18px; height: 18px; border: 2px solid rgba(202, 228, 194, .25); border-top-color: #acd699; border-radius: 50%; animation: perfil-spin .7s linear infinite; }
-
-@keyframes perfil-spin { to { transform: rotate(360deg); } }
+@keyframes perfil-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
 
 @keyframes usuario-menu-in {
-    from { opacity: 0; transform: translateY(-4px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
-.user-img {
-    object-fit: contain;
-    width: 13%;
-    height: 100%;
-    border-radius: 10px;
-    border: 2px solid rgba(0, 73, 0, 0.405);
-}
 
-.usuario-card__title {
-    color: white;
-    font-size: 0.9rem;
-    font-family: 'title-3';
-}
-
-.rol-ball {
-    width: 10px;
-    height: 10px;
-    background: white;
-    border-radius: 50%;
-    animation: change-1 2.5s ease-in-out infinite;
-}
-
-.organizador {
-    background: cyan;
-    box-shadow: 0 0 4px cyan;
-}
-
-.jugador {
-    background: greenyellow;
-    box-shadow: 0 0 4px greenyellow;
-}
-
-.espectador {
-    background: lightgray;
-    box-shadow: 0 0 4px lightgray;
-}
-
-.rol-organizador-title {
-    color: cyan;
-    text-shadow: 0 0 2px cyan;
-}
-
-.rol-jugador-title {
-    color: greenyellow;
-    text-shadow: 0 0 2px greenyellow;
-}
-
-.rol-espectador-title {
-    color: lightgray;
-    text-shadow: 0 0 2px lightgray;
-}
+/* =====================================================
+    14. RESPONSIVE
+===================================================== */
 
 @media (max-width: 700px) {
     .usuario-card {
@@ -339,19 +723,54 @@
         margin-top: 0;
     }
 
-    .user-img { width: 28px; height: 28px; }
-    .usuario-card__title { margin: 0; }
+    .user-img {
+        flex-basis: 32px;
+        width: 32px;
+        height: 32px;
+    }
+
+    .usuario-card__title {
+        font-size: .8rem;
+    }
 }
 
 @media (max-width: 520px) {
-    .perfil-modal-backdrop { padding: 12px; }
-    .perfil-modal { padding: 24px 18px 18px; border-radius: 19px; }
-    .perfil-modal__fields { grid-template-columns: minmax(0, 1fr); gap: 13px; }
-    .perfil-modal__actions { flex-direction: column-reverse; }
-    .perfil-modal__actions button { width: 100%; }
+    .perfil-modal-backdrop {
+        padding: 12px;
+    }
+
+    .perfil-modal {
+        padding: 24px 18px 18px;
+        border-radius: 19px;
+    }
+
+    .perfil-modal__fields {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 13px;
+    }
+
+    .perfil-modal__actions {
+        flex-direction: column-reverse;
+    }
+
+    .perfil-modal__actions button {
+        width: 100%;
+    }
 }
 
+
+/* =====================================================
+    15. MOVIMIENTO REDUCIDO
+===================================================== */
+
 @media (prefers-reduced-motion: reduce) {
-    .usuario-card__dropdown, .perfil-modal-backdrop { animation: none; }
-    .perfil-modal__spinner { animation-duration: 1.5s; }
+    .usuario-card__dropdown,
+    .perfil-modal-backdrop {
+        animation: none;
+    }
+
+    .rol-ball,
+    .perfil-modal__spinner {
+        animation: none;
+    }
 }

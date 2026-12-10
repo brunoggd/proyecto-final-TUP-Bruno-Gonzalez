@@ -118,6 +118,10 @@ export class TorneoService {
     return this.http.put<{ mensaje: string; foto_torneo: string }>(`${this.apiUrl}/${id}/foto`, formData, { headers: this.getAuthHeaders() });
   }
 
+  removeFoto(id: number): Observable<{ mensaje: string; foto_torneo: null }> {
+    return this.http.delete<{ mensaje: string; foto_torneo: null }>(`${this.apiUrl}/${id}/foto`, { headers: this.getHeaders() });
+  }
+
   remove(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`, { headers: this.getHeaders() });
   }

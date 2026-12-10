@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { PersonaService } from '../../../core/services/persona.service';
 import { PerfilPersona } from '../../../core/interfaces/persona.interface';
+import { ThemeService } from '../../../core/services/theme.service';
 
 @Component({
   selector: 'app-usuario-card',
@@ -13,6 +14,7 @@ export class UsuarioCardComponent implements OnInit {
   authService = inject(AuthService);
   private router = inject(Router);
   private personaService = inject(PersonaService);
+  themeService = inject(ThemeService);
 
   rol_title: string = '';
   menuAbierto = false;
@@ -28,6 +30,8 @@ export class UsuarioCardComponent implements OnInit {
   subiendoFoto = false;
   fotoSeleccionada: File | null = null;
   vistaPreviaFoto: string | null = null;
+
+  eliminandoFoto = false;
 
   readonly fechaMaxima = new Date().toISOString().slice(0, 10);
 
@@ -72,7 +76,9 @@ export class UsuarioCardComponent implements OnInit {
   }
 
   cerrarPerfil(): void {
-    if (!this.guardandoPerfil) this.modalPerfilAbierto = false;
+    if (!this.guardandoPerfil && !this.subiendoFoto && !this.eliminandoFoto) {
+        this.modalPerfilAbierto = false;
+    }
   }
 
   get edad(): number | null {
@@ -154,6 +160,41 @@ export class UsuarioCardComponent implements OnInit {
       error: (error) => {
         this.errorPerfil = error.error?.mensaje ?? 'No se pudo actualizar la foto.';
         this.subiendoFoto = false;
+      }
+    });
+  }
+
+  alternarTema(): void {
+    this.themeService.alternarTema();
+  }
+
+  usarFotoPredeterminada(event: Event): void {
+    const imagen = event.target as HTMLImageElement;
+
+    if (!imagen.src.endsWith('/usuario.png')) {
+      imagen.src = 'usuario.png';
+    }
+  }
+
+  eliminarFotoPerfil(): void {
+    if (!this.fotoPerfil || this.eliminandoFoto || this.subiendoFoto) return;
+
+    this.eliminandoFoto = true;
+    this.errorPerfil = '';
+
+    this.personaService.deleteFotoPerfil().subscribe({
+      next: () => {
+        this.fotoPerfil = null;
+        this.fotoSeleccionada = null;
+        this.vistaPreviaFoto = null;
+
+        this.eliminandoFoto = false;
+      },
+      error: (error) => {
+        this.errorPerfil = error.error?.error
+          ?? 'No se pudo eliminar la foto de perfil.';
+
+        this.eliminandoFoto = false;
       }
     });
   }

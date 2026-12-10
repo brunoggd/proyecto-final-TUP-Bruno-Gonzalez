@@ -2,7 +2,8 @@
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    background: linear-gradient(#001F02, #061206);
+    background: var(--color-background);
+    color: var(--color-text);
 }
 
 .torneos--jugador {
@@ -15,21 +16,7 @@
     overflow: hidden;
 }
 
-.torneos--jugador .search-section {
-    display: flex;
-    flex: none;
-    height: auto;
-    min-height: 0;
-}
-
-.torneos--jugador .search-section__search-bar,
-.torneos--jugador .search-section__filters {
-    height: auto;
-    flex-grow: 0;
-    padding-top: 8px;
-    padding-bottom: 8px;
-}
-
+/* Feedback */
 app-advice.torneos__feedback {
     position: fixed;
     z-index: 1201;
@@ -39,6 +26,7 @@ app-advice.torneos__feedback {
     transform: translateX(-50%);
 }
 
+/* Sección de gestión */
 .torneos__gestion {
     display: flex;
     justify-content: center;
@@ -102,46 +90,231 @@ app-advice.torneos__feedback {
     min-height: 430px;
 }
 
+/* Sin resultados */
 .torneos__sin-resultados {
     align-self: center;
     width: min(100%, 640px);
     margin: auto;
     padding: 24px;
-    color: #d1dfd0;
+    color: var(--color-text-secondary);
     text-align: center;
-    border: 1px dashed rgba(190, 220, 185, .28);
+    border: 1px dashed var(--color-border);
     border-radius: 16px;
-    background: rgba(255, 255, 255, .035);
+    background: var(--color-surface);
 }
 
-@media (max-width: 920px) {
-    .torneos__gestion--jugador {
-        grid-template-columns: minmax(0, 1fr);
-        align-items: stretch;
-    }
-
-    .torneos__gestion--jugador app-mis-inscripciones { order: -1; }
-
-    .torneos__gestion--jugador .torneos__gestion-resultados {
-        height: auto;
-        min-height: 55vh;
-    }
-
-    .torneos--jugador .torneos__gestion--jugador {
-        grid-template-rows: minmax(0, .9fr) minmax(0, 1.1fr);
-    }
-
-    .torneos--jugador .torneos__gestion--jugador .torneos__gestion-resultados {
-        height: 100%;
-        min-height: 0;
-    }
-
-    .torneos--jugador app-mis-inscripciones {
-        height: 100%;
-        min-height: 0;
-    }
+/* Contenedor de cada tarjeta */
+.torneos__gestion-resultados > div {
+    display: flex;
+    justify-content: center;
+    min-width: 0;
 }
 
+/* Header de búsqueda y acciones */
+.search-section {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 20vh;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: var(--shadow-soft);
+}
+
+.search-section__search-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(250px, auto) minmax(0, 1fr);
+    align-items: center;
+    width: 100%;
+    height: 50%;
+    flex-grow: 1;
+    padding: 0 20px;
+    gap: 16px;
+}
+
+.search-container {
+    grid-column: 2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 0;
+    gap: 10px;
+}
+
+.torneos__quick-actions {
+    grid-column: 1;
+    display: flex;
+    justify-self: start;
+    align-items: center;
+    min-width: 0;
+    gap: 8px;
+}
+
+app-usuario-card {
+    grid-column: 3;
+    justify-self: end;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.torneos__title {
+    color: var(--color-text);
+    font-size: 2rem;
+    font-family: 'title-3';
+}
+
+/* Botones de acciones rápidas */
+.torneo-alta-button,
+.categoria-alta-button,
+.weather-button {
+    display: inline-flex;
+    min-height: 40px;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    color: var(--color-button-text);
+    font: inherit;
+    font-size: .8rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    border: 1px solid var(--color-primary);
+    border-radius: 11px;
+    background: var(--color-primary);
+    transition:
+        background-color .18s ease,
+        transform .18s ease,
+        border-color .18s ease;
+}
+
+.torneo-alta-button:hover,
+.categoria-alta-button:hover,
+.weather-button:hover {
+    transform: translateY(-1px);
+    border-color: var(--color-primary-hover);
+    background: var(--color-primary-hover);
+}
+
+.torneo-alta-button:focus-visible,
+.categoria-alta-button:focus-visible,
+.weather-button:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+}
+
+.torneo-alta-button span:first-child,
+.categoria-alta-button span:first-child {
+    font-size: 1.1rem;
+    line-height: .8;
+}
+
+.categoria-alta-button {
+    color: var(--color-primary-hover);
+    border-color: var(--color-border);
+    background: var(--color-primary-soft);
+}
+
+.categoria-alta-button:hover {
+    color: var(--color-button-text);
+}
+
+.weather-button {
+    width: 40px;
+    height: 40px;
+    padding: 5px;
+}
+
+.weather-img {
+    object-fit: contain;
+    width: 100%;
+    height: 100%;
+    opacity: .8;
+    transition: opacity .18s ease;
+}
+
+.weather-button:hover .weather-img {
+    opacity: 1;
+}
+
+/* Buscador */
+.img {
+    object-fit: contain;
+    width: 30px;
+    height: 30px;
+}
+
+.search-input,
+.select {
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.search-input:focus,
+.select:focus {
+    outline: none;
+    border-color: var(--color-focus);
+    box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.search-input {
+    width: 500px;
+    max-width: 100%;
+}
+
+.search-input::placeholder {
+    color: var(--color-text-muted);
+    opacity: 1;
+}
+
+.select {
+    width: 10%;
+    min-width: 100px;
+}
+
+.label {
+    color: var(--color-text-secondary);
+    font-family: "title-3";
+    font-size: 1.1rem;
+}
+
+/* Filtros */
+.search-section__filters {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    width: 100%;
+    height: 50%;
+    gap: 10px;
+    flex-grow: 1;
+}
+
+/* Comportamiento compacto para jugadores */
+.torneos--jugador .search-section {
+    display: flex;
+    flex: none;
+    height: auto;
+    min-height: 0;
+}
+
+.torneos--jugador .search-section__search-bar,
+.torneos--jugador .search-section__filters {
+    height: auto;
+    flex-grow: 0;
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+/* Modal de torneo */
 .torneo-modal-backdrop {
     position: fixed;
     z-index: 1000;
@@ -150,7 +323,8 @@ app-advice.torneos__feedback {
     place-items: center;
     overflow: hidden;
     padding: 24px;
-    background: rgba(3, 15, 6, .84);
+    background: rgba(10, 16, 12, .72);
+    backdrop-filter: blur(5px);
     animation: modal-fade-in .18s ease-out;
 }
 
@@ -159,10 +333,11 @@ app-advice.torneos__feedback {
     width: min(1200px, 96vw);
     max-height: 92vh;
     overflow: auto;
-    border: 1px solid rgba(184, 225, 173, .25);
+    border: 1px solid var(--color-border);
     border-radius: 26px;
-    background: #102b16;
-    box-shadow: 0 18px 48px rgba(0, 0, 0, .42);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, .35);
     animation: modal-rise-in .2s ease-out;
 }
 
@@ -184,10 +359,10 @@ app-advice.torneos__feedback {
     width: 42px;
     height: 42px;
     place-items: center;
-    border: 1px solid rgba(255, 255, 255, .3);
+    border: 1px solid var(--color-border);
     border-radius: 50%;
-    background: rgba(0, 35, 8, .75);
-    color: white;
+    background: var(--color-surface-secondary);
+    color: var(--color-text);
     font-size: 1.8rem;
     line-height: 1;
     cursor: pointer;
@@ -196,15 +371,16 @@ app-advice.torneos__feedback {
 
 .torneo-modal__close:hover {
     transform: rotate(90deg);
-    background: #087a22;
+    background: var(--color-primary-soft);
+    color: var(--color-primary-hover);
 }
 
 .torneo-modal__close:focus-visible {
-    outline: 3px solid #b7f7a6;
+    outline: 3px solid var(--color-focus);
     outline-offset: 3px;
 }
 
-/* Vista de seguimiento que ven los jugadores dentro del modal. */
+/* Vista de seguimiento del torneo */
 .torneo-progreso {
     display: flex;
     flex: 1 1 auto;
@@ -213,7 +389,7 @@ app-advice.torneos__feedback {
     min-width: 0;
     overflow: hidden;
     padding: clamp(20px, 4vw, 42px);
-    color: #f3f7ef;
+    color: var(--color-text);
 }
 
 .torneo-progreso app-partidos-page {
@@ -230,9 +406,9 @@ app-advice.torneos__feedback {
     flex: 0 0 auto;
     margin: 0 0 24px;
     padding: clamp(20px, 4vw, 32px);
-    border: 1px solid rgba(194, 232, 177, .2);
+    border: 1px solid var(--color-border);
     border-radius: 20px;
-    background: linear-gradient(120deg, #174b27, #102c19 72%);
+    background: linear-gradient(120deg, var(--color-primary-soft), var(--color-surface));
 }
 
 .torneo-progreso__header > div {
@@ -241,19 +417,20 @@ app-advice.torneos__feedback {
 
 .torneo-progreso__header p:not(.torneo-progreso__estado) {
     margin: 0;
-    color: #c4d8c2;
+    color: var(--color-text-secondary);
 }
 
+/* Vista de seguimiento del torneo */
 .torneo-progreso__estado {
     display: inline-flex;
     align-items: center;
     gap: 9px;
     margin-bottom: 12px;
     padding: 6px 11px;
-    border: 1px solid rgba(190, 235, 166, .35);
+    border: 1px solid var(--color-border);
     border-radius: 999px;
-    background: rgba(4, 24, 9, .45);
-    color: #d7f5c8;
+    background: var(--color-surface);
+    color: var(--color-text-secondary);
     font-size: .9rem;
     font-weight: 600;
 }
@@ -269,20 +446,20 @@ app-advice.torneos__feedback {
 }
 
 .torneo-progreso__estado--inscripcion_abierta {
-    color: lightgreen;
+    color: var(--color-status-open);
 }
 
 .torneo-progreso__estado--en_curso {
-    color: lightsalmon;
+    color: var(--color-status-progress);
 }
 
 .torneo-progreso__estado--finalizado {
-    color: lightgray;
+    color: var(--color-status-finished);
 }
 
 .torneo-progreso__header h2 {
     margin: 0 0 8px;
-    color: #fff;
+    color: var(--color-text);
     font-size: clamp(1.5rem, 4vw, 2.25rem);
     overflow-wrap: anywhere;
 }
@@ -290,172 +467,14 @@ app-advice.torneos__feedback {
 .torneo-progreso__vacio {
     margin: 20px 0 0;
     padding: 24px;
-    border: 1px dashed rgba(194, 232, 177, .35);
+    border: 1px dashed var(--color-border);
     border-radius: 16px;
-    color: #d6e4d2;
+    color: var(--color-text-secondary);
     text-align: center;
+    background: var(--color-surface-secondary);
 }
 
-/* Evita que las cards se estiren y mantiene un espacio uniforme entre ellas. */
-.torneos__gestion-resultados > div {
-    display: flex;
-    justify-content: center;
-    min-width: 0;
-}
-
-@keyframes modal-fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-
-@keyframes modal-rise-in {
-    from { opacity: 0; transform: translateY(10px) scale(.99); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-.torneos__title {
-    color: white;
-    font-size: 2rem;
-    font-family: 'title-3';
-}
-
-.search-section {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    height: 20vh;
-    background: rgba(0, 0, 0, 0.153);
-    border-bottom: 2px solid rgb(0, 54, 0);
-}
-
-.search-section__search-bar {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    width: 100%;
-    height: 50%;
-    flex-grow: 1;
-    padding: 0 20px;
-}
-
-.search-container {
-    grid-column: 2;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-}
-
-.torneos__quick-actions {
-    grid-column: 1;
-    display: flex;
-    justify-self: start;
-    align-items: center;
-    gap: 8px;
-}
-
-.weather-button {
-    width: 10%;
-    height: 5%;
-}
-
-.weather-img {
-    object-fit: contain;
-    width: 100%;
-    height: 100%;
-    opacity: 0.67;
-}
-
-.torneo-alta-button,
-.categoria-alta-button,
-.weather-button {
-    display: inline-flex;
-    min-height: 40px;
-    justify-content: center;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 12px;
-    color: #eff8ec;
-    font: inherit;
-    font-size: .8rem;
-    font-weight: 700;
-    white-space: nowrap;
-    cursor: pointer;
-    border: 1px solid rgba(155, 226, 125, .4);
-    border-radius: 11px;
-    background: rgba(0, 61, 0, .72);
-    transition: background-color .18s ease, transform .18s ease, border-color .18s ease;
-}
-
-.torneo-alta-button:hover,
-.categoria-alta-button:hover,
-.weather-button:hover {
-    transform: translateY(-1px);
-    border-color: rgba(175, 239, 147, .72);
-    background: rgba(0, 101, 0, .82);
-}
-
-.torneo-alta-button span:first-child,
-.categoria-alta-button span:first-child { font-size: 1.1rem; line-height: .8; }
-
-.categoria-alta-button {
-    color: #d9edcf;
-    border-color: rgba(196, 238, 180, .22);
-    background: rgba(255, 255, 255, .055);
-}
-
-.categoria-alta-button:hover { background: rgba(255, 255, 255, .1); }
-
-.weather-button {
-    padding: 5px;
-}
-
-.weather-button:hover {
-    .weather-img {
-        opacity: 1;
-    }
-}
-
-.search-section__filters {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    width: 100%;
-    height: 50%;
-    gap: 10px;
-    flex-grow: 1;
-}
-
-.img {
-    object-fit: contain;
-    width: 30px;
-    height: 30px;
-}
-
-.search-input, .select {
-    padding: 6px;
-    border-radius: 10px;
-    border: 2px solid greenyellow;
-}
-
-.search-input {
-    width: 500px;
-}
-
-.select {
-    width: 10%;
-}
-
-.label {
-    color: white;
-    font-family: "title-3";
-    font-size: 1.1rem;
-}
-
+/* Alta de torneos */
 .alta-torneos {
     position: fixed;
     z-index: 1100;
@@ -466,7 +485,7 @@ app-advice.torneos__feedback {
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
-    background: linear-gradient(#001c04, #08270c);
+    background: var(--color-background);
 }
 
 .alta-torneos app-torneo-alta {
@@ -476,6 +495,63 @@ app-advice.torneos__feedback {
     min-height: 0;
 }
 
+/* Animaciones */
+@keyframes modal-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes modal-rise-in {
+    from { opacity: 0; transform: translateY(10px) scale(.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Adaptación para pantallas medianas */
+@media (max-width: 920px) {
+    .torneos__gestion--jugador {
+        grid-template-columns: minmax(0, 1fr);
+        align-items: stretch;
+    }
+
+    .torneos__gestion--jugador app-mis-inscripciones {
+        order: -1;
+    }
+
+    .torneos__gestion--jugador .torneos__gestion-resultados {
+        height: auto;
+        min-height: 55vh;
+    }
+
+    .torneos--jugador .torneos__gestion--jugador {
+        grid-template-rows: minmax(0, .9fr) minmax(0, 1.1fr);
+    }
+
+    .torneos--jugador .torneos__gestion--jugador .torneos__gestion-resultados {
+        height: 100%;
+        min-height: 0;
+    }
+
+    .torneos--jugador app-mis-inscripciones {
+        height: 100%;
+        min-height: 0;
+    }
+
+    .search-section__search-bar {
+        grid-template-columns: minmax(0, 1fr) minmax(220px, auto) minmax(0, 1fr);
+        gap: 10px;
+        padding: 0 12px;
+    }
+
+    .torneos__quick-actions {
+        flex-wrap: wrap;
+    }
+
+    .search-input {
+        width: 100%;
+    }
+}
+
+/* Adaptación para celulares */
 @media (max-width: 700px) {
     .search-section {
         height: auto;
@@ -493,11 +569,22 @@ app-advice.torneos__feedback {
         padding: 0;
     }
 
-    .torneos__quick-actions { order: 1; justify-content: center; width: 100%; }
+    .torneos__quick-actions {
+        order: 1;
+        justify-content: center;
+        width: 100%;
+    }
 
     .search-container {
         order: 2;
         width: 100%;
+    }
+
+    app-usuario-card {
+        order: 3;
+        width: 100%;
+        display: flex;
+        justify-content: center;
     }
 
     .search-input {
@@ -587,6 +674,7 @@ app-advice.torneos__feedback {
     }
 }
 
+/* Celulares angostos */
 @media (max-width: 420px) {
     .search-section__filters {
         display: grid;
@@ -599,23 +687,37 @@ app-advice.torneos__feedback {
         width: 100%;
         max-width: none;
     }
+
+    .torneo-alta-button,
+    .categoria-alta-button {
+        padding: 8px 9px;
+        font-size: .75rem;
+    }
 }
 
+/* Accesibilidad */
 @media (prefers-reduced-motion: reduce) {
     .torneo-modal-backdrop,
     .torneo-modal {
         animation: none;
     }
+
+    .torneo-modal__close,
+    .torneo-alta-button,
+    .categoria-alta-button,
+    .weather-button,
+    .weather-img {
+        transition: none;
+    }
 }
 
-/* Firefox */
+/* Scrollbars */
 .torneo-modal,
 .torneos__gestion-resultados {
     scrollbar-width: thin;
-    scrollbar-color: rgba(190, 220, 185, .35) transparent;
+    scrollbar-color: var(--color-text-muted) transparent;
 }
 
-/* Chrome, Edge y Safari */
 .torneo-modal::-webkit-scrollbar,
 .torneos__gestion-resultados::-webkit-scrollbar {
     width: 8px;
@@ -631,12 +733,13 @@ app-advice.torneos__feedback {
 .torneos__gestion-resultados::-webkit-scrollbar-thumb {
     border: 2px solid transparent;
     border-radius: 999px;
-    background: rgba(190, 220, 185, .35);
+    background: var(--color-text-muted);
     background-clip: padding-box;
+    opacity: .5;
 }
 
 .torneo-modal::-webkit-scrollbar-thumb:hover,
 .torneos__gestion-resultados::-webkit-scrollbar-thumb:hover {
-    background: rgba(190, 220, 185, .6);
+    background: var(--color-text-secondary);
     background-clip: padding-box;
 }

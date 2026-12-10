@@ -1,30 +1,457 @@
 <div class="home">
+
+    <!-- HEADER -->
+
     <app-header id="header">
-        <!-- <img class="home-page__img" id="tennis-ball" src="tennis-ball.png" alt="tennis-ball"> -->
-        <p class="home-page__presentation-title">Proyecto final - Gestor de torneos de tenis - Bruno González - TUP 2do
-            Año
+        <p class="home-page__presentation-title">
+            Proyecto final · Gestor de torneos de tenis · Bruno González · TUP 2.º Año
         </p>
+
         <div class="home-page__register-and-login">
-            <button class="register-button" routerLink="/register">Registrarse</button>
-            <button class="login-button" routerLink="/login">Iniciar Sesión</button>
+
+            <button class="home-page__theme-button" type="button" (click)="cambiarTema()"
+                [attr.aria-label]="temaActual === 'oscuro' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
+                [title]="temaActual === 'oscuro' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'">
+
+                <span aria-hidden="true">
+                    {{ temaActual === 'oscuro' ? '☀' : '☾' }}
+                </span>
+
+                <span class="home-page__theme-label">
+                    {{ temaActual === 'oscuro' ? 'Tema claro' : 'Tema oscuro' }}
+                </span>
+            </button>
+
+            <button class="register-button" routerLink="/register">
+                Registrarse
+            </button>
+
+            <button class="login-button" routerLink="/login">
+                Iniciar sesión
+            </button>
+
         </div>
     </app-header>
-    <div class="home-page">
-        <div id="start-page" class="home-page__content">
-            <p id="title-1" class="home-page__title">Gestionar tus torneos desde un solo lugar nunca fue más fácil.</p>
-            <img id="image-1" class="home-page__img" src="tennis-court.png" alt="tennis-court">
-        </div>
-        <div id="section-2" class="home-page__content">
-            <img id="image-2" class="home-page__img" src="create-tournament.png" alt="create-tournament">
-            <p id="title-2" class="home-page__title">Crea, modifica o elimina torneos de una manera más sencilla. Nada
-                de
-                complicaciones.</p>
-        </div>
-        <div id="section-3" class="home-page__content">
-            <img id="image-3" class="home-page__img" src="logo-utn.png" alt="utn-logo">
-            <p id="title-3" class="home-page__title">Bienvenido a mí proyecto final.</p>
-            <p id="title-4" class="home-page__title">- Hecho por Bruno González</p>
-            <a id="a-1" class="a-1" href="#start-page">Volver al inicio</a>
-        </div>
-    </div>
+
+
+    <!-- CONTENIDO PRINCIPAL -->
+
+    <main class="home-page">
+
+        <!-- 1. PRESENTACIÓN -->
+
+        <section id="start-page" class="home-page__content home-page__content--presentation">
+
+            <div class="home-page__text">
+
+                <span class="home-page__eyebrow">
+                    Organización deportiva
+                </span>
+
+                <h1 id="title-1" class="home-page__title">
+                    Gestionar tus torneos desde un solo lugar nunca fue más fácil.
+                </h1>
+
+                <p class="home-page__description">
+                    Una plataforma para organizar, administrar y seguir torneos
+                    de tenis de manera sencilla.
+                </p>
+
+                <a class="home-page__scroll-link" href="#section-2">
+                    Descubrí el sistema
+                </a>
+
+            </div>
+
+            <img id="image-1" class="home-page__img" src="tennis-court.png" alt="Cancha de tenis">
+
+        </section>
+
+
+        <!-- 2. GESTIÓN DE TORNEOS -->
+
+        <section id="section-2" class="home-page__content home-page__content--management">
+
+            <img id="image-2" class="home-page__img" src="create-tournament.png"
+                alt="Ilustración de creación de un torneo">
+
+            <div class="home-page__text">
+
+                <span class="home-page__eyebrow">
+                    Todo en un mismo lugar
+                </span>
+
+                <h2 id="title-2" class="home-page__title">
+                    Organizá tus torneos sin complicaciones.
+                </h2>
+
+                <p class="home-page__description">
+                    Creá, modificá y administrá torneos. Gestioná participantes,
+                    seguí los partidos y consultá los resultados.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- 3. FUNCIONALIDADES -->
+
+        <section id="section-4" class="home-page__content home-page__content--features">
+
+            <div class="home-page__section-heading">
+
+                <span class="home-page__eyebrow">
+                    Herramientas del sistema
+                </span>
+
+                <h2 class="home-page__title">
+                    Todo lo que necesitás para organizar un torneo.
+                </h2>
+
+                <p class="home-page__description">
+                    Funcionalidades pensadas para simplificar la organización
+                    y el seguimiento de las competencias.
+                </p>
+
+            </div>
+
+            <div class="home-page__features-grid">
+
+                <article class="home-page__feature-card">
+
+                    <div class="home-page__feature-icon">
+                        <img src="https://api.iconify.design/lucide/trophy.svg?color=%234f8b65" alt=""
+                            aria-hidden="true">
+                    </div>
+
+                    <h3 class="home-page__feature-title">
+                        Sorteos automáticos
+                    </h3>
+
+                    <p class="home-page__feature-description">
+                        Generación aleatoria de cuadros de eliminación directa
+                        para organizar los enfrentamientos.
+                    </p>
+
+                </article>
+
+
+                <article class="home-page__feature-card">
+
+                    <div class="home-page__feature-icon">
+                        <img src="https://api.iconify.design/lucide/clipboard-list.svg?color=%234f8b65" alt=""
+                            aria-hidden="true">
+                    </div>
+
+                    <h3 class="home-page__feature-title">
+                        Seguimiento de partidos
+                    </h3>
+
+                    <p class="home-page__feature-description">
+                        Registro de resultados, sets y avance automático
+                        de los jugadores en cada ronda.
+                    </p>
+
+                </article>
+
+
+                <article class="home-page__feature-card">
+
+                    <div class="home-page__feature-icon">
+                        <img src="https://api.iconify.design/lucide/users.svg?color=%234f8b65" alt=""
+                            aria-hidden="true">
+                    </div>
+
+                    <h3 class="home-page__feature-title">
+                        Gestión de jugadores
+                    </h3>
+
+                    <p class="home-page__feature-description">
+                        Administración de participantes, inscripciones
+                        y seguimiento de los torneos.
+                    </p>
+
+                </article>
+
+
+                <article class="home-page__feature-card">
+
+                    <div class="home-page__feature-icon">
+                        <img src="https://api.iconify.design/lucide/cloud-sun.svg?color=%234f8b65" alt=""
+                            aria-hidden="true">
+                    </div>
+
+                    <h3 class="home-page__feature-title">
+                        Consulta climática
+                    </h3>
+
+                    <p class="home-page__feature-description">
+                        Consulta de condiciones meteorológicas para
+                        ayudar a planificar las jornadas de competencia.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- 4. CÓMO FUNCIONA -->
+
+        <section id="section-5" class="home-page__content home-page__content--steps">
+
+            <div class="home-page__section-heading">
+
+                <span class="home-page__eyebrow">
+                    Un proceso sencillo
+                </span>
+
+                <h2 class="home-page__title">
+                    ¿Cómo funciona?
+                </h2>
+
+                <p class="home-page__description">
+                    Desde la creación del torneo hasta la definición
+                    del campeón, todo se organiza desde una misma plataforma.
+                </p>
+
+            </div>
+
+            <div class="home-page__steps-grid">
+
+                <article class="home-page__step-card">
+
+                    <span class="home-page__step-number">01</span>
+
+                    <h3 class="home-page__step-title">
+                        Creá tu torneo
+                    </h3>
+
+                    <p class="home-page__step-description">
+                        El organizador configura el torneo, selecciona
+                        la categoría, define los cupos y establece las fechas.
+                    </p>
+
+                </article>
+
+
+                <article class="home-page__step-card">
+
+                    <span class="home-page__step-number">02</span>
+
+                    <h3 class="home-page__step-title">
+                        Completá las inscripciones
+                    </h3>
+
+                    <p class="home-page__step-description">
+                        Los jugadores pueden inscribirse mientras el torneo
+                        mantiene abierta su etapa de inscripción.
+                    </p>
+
+                </article>
+
+
+                <article class="home-page__step-card">
+
+                    <span class="home-page__step-number">03</span>
+
+                    <h3 class="home-page__step-title">
+                        Competí y seguí los resultados
+                    </h3>
+
+                    <p class="home-page__step-description">
+                        Se genera el sorteo, se registran los resultados
+                        y se actualizan las rondas hasta conocer al campeón.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- 5. ROLES DEL SISTEMA -->
+
+        <section id="section-6" class="home-page__content home-page__content--roles">
+
+            <div class="home-page__section-heading">
+
+                <span class="home-page__eyebrow">
+                    Una experiencia para todos
+                </span>
+
+                <h2 class="home-page__title">
+                    Tres roles, distintas posibilidades.
+                </h2>
+
+                <p class="home-page__description">
+                    Cada usuario cuenta con permisos y funcionalidades
+                    según su participación en los torneos.
+                </p>
+
+            </div>
+
+            <div class="home-page__roles-grid">
+
+                <article class="home-page__role-card">
+
+                    <div class="home-page__role-icon">
+                        <img src="https://api.iconify.design/lucide/clipboard-pen-line.svg?color=%234f8b65" alt=""
+                            aria-hidden="true">
+                    </div>
+
+                    <h3 class="home-page__role-title">
+                        Organizador
+                    </h3>
+
+                    <p class="home-page__role-description">
+                        Crea y administra sus torneos, gestiona participantes,
+                        genera sorteos y registra resultados.
+                    </p>
+
+                </article>
+
+
+                <article class="home-page__role-card">
+
+                    <div class="home-page__role-icon">
+                        <img src="https://api.iconify.design/lucide/user-round.svg?color=%234f8b65" alt=""
+                            aria-hidden="true">
+                    </div>
+
+                    <h3 class="home-page__role-title">
+                        Jugador
+                    </h3>
+
+                    <p class="home-page__role-description">
+                        Consulta torneos disponibles, realiza inscripciones
+                        y sigue sus partidos y resultados.
+                    </p>
+
+                </article>
+
+
+                <article class="home-page__role-card">
+
+                    <div class="home-page__role-icon">
+                        <img src="https://api.iconify.design/lucide/eye.svg?color=%234f8b65" alt="" aria-hidden="true">
+                    </div>
+
+                    <h3 class="home-page__role-title">
+                        Espectador
+                    </h3>
+
+                    <p class="home-page__role-description">
+                        Explora torneos en curso, consulta cuadros
+                        de enfrentamientos y sigue los resultados.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- 6. TECNOLOGÍAS -->
+
+        <section id="section-7" class="home-page__content home-page__content--technologies">
+
+            <div class="home-page__section-heading">
+
+                <span class="home-page__eyebrow">
+                    Desarrollo del proyecto
+                </span>
+
+                <h2 class="home-page__title">
+                    Tecnologías utilizadas.
+                </h2>
+
+                <p class="home-page__description">
+                    Herramientas y tecnologías empleadas para desarrollar
+                    una aplicación web modular, conectada a una API REST
+                    y una base de datos relacional.
+                </p>
+
+            </div>
+
+            <div class="home-page__technologies-grid">
+
+                <article class="home-page__technology-card">
+                    <img src="angular.png" alt="Angular">
+                    <h3>Angular</h3>
+                    <p>Frontend</p>
+                </article>
+
+                <article class="home-page__technology-card">
+                    <img src="nodejs.png" alt="Node.js">
+                    <h3>Node.js</h3>
+                    <p>Entorno de ejecución</p>
+                </article>
+
+                <article class="home-page__technology-card">
+                    <img src="typescript.png" alt="TypeScript">
+                    <h3>TypeScript</h3>
+                    <p>Lenguaje</p>
+                </article>
+
+                <article class="home-page__technology-card">
+                    <img src="express.png" alt="Express">
+                    <h3>Express</h3>
+                    <p>API REST</p>
+                </article>
+
+                <article class="home-page__technology-card">
+                    <img src="mysql.png" alt="MySQL">
+                    <h3>MySQL</h3>
+                    <p>Base de datos</p>
+                </article>
+
+                <article class="home-page__technology-card">
+                    <img src="git.png" alt="Git">
+                    <h3>Git</h3>
+                    <p>Control de versiones</p>
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- 7. AUTOR Y CIERRE -->
+
+        <section id="section-3" class="home-page__content home-page__content--about">
+
+            <img id="image-3" class="home-page__img home-page__img--utn" src="logo-utn.png"
+                alt="Logo de la Universidad Tecnológica Nacional">
+
+            <span class="home-page__eyebrow">
+                Trabajo final integrador
+            </span>
+
+            <h2 id="title-3" class="home-page__title">
+                Gestor de torneos de tenis.
+            </h2>
+
+            <p class="home-page__author">
+                Desarrollado por Bruno González
+            </p>
+
+            <p class="home-page__about-description">
+                Tecnicatura Universitaria en Programación
+                <span aria-hidden="true">·</span>
+                UTN – Facultad Regional Venado Tuerto
+            </p>
+
+            <a id="a-1" class="a-1" href="#start-page">
+                Volver al inicio
+            </a>
+
+        </section>
+
+    </main>
+
 </div>

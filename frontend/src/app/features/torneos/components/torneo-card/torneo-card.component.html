@@ -4,7 +4,8 @@
         'mi-torneo': esMiTorneo,
         'inscripcion_abierta': torneo.estado === 'inscripcion_abierta',
         'en_curso': torneo.estado === 'en_curso',
-        'finalizado': torneo.estado === 'finalizado'
+        'finalizado': torneo.estado === 'finalizado',
+        'tiene-imagen': !!torneo.foto_torneo
     }">
 
     <div class="torneo-card__actions">
@@ -35,7 +36,7 @@
         [attr.aria-label]="'Ver torneo ' + torneo.nombre">
         <div class="torneo-card__identity">
             <span class="torneo-card__logo-wrap" aria-hidden="true">
-                <img [src]="fotoTorneoUrl" alt="tournament-logo">
+                <img [src]="fotoTorneoUrl" alt="tournament-logo" (error)="usarFotoPredeterminada($event)">
             </span>
             <span class="torneo-card__status">
                 <span class="torneo-card__status-dot" aria-hidden="true"></span>

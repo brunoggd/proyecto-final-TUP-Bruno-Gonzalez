@@ -1,3 +1,8 @@
+
+/* =========================================
+    CONTENEDOR
+========================================= */
+
 :host {
     display: block;
     flex: 0 1 360px;
@@ -5,9 +10,14 @@
     max-width: calc(100vw - 48px);
 }
 
+/* =========================================
+    TARJETA
+========================================= */
+
 .torneo-card {
-    --status: #9bd58d;
-    --status-soft: rgba(155, 213, 141, .12);
+    --status: var(--color-status-open);
+    --status-soft: var(--color-status-open-soft);
+
     position: relative;
     display: flex;
     flex-direction: column;
@@ -15,29 +25,54 @@
     min-width: 0;
     min-height: 330px;
     overflow: hidden;
-    color: #eef7ee;
-    border: 1px solid rgba(182, 218, 177, .2);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
     border-radius: 22px;
-    background: linear-gradient(155deg, rgba(21, 49, 35, .97), rgba(9, 27, 20, .98));
-    box-shadow: 0 14px 34px rgba(0, 0, 0, .2), inset 0 1px rgba(255, 255, 255, .08);
-    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
-    animation: fade-in 0.2s linear;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-soft);
+    transition:
+        transform .2s ease,
+        border-color .2s ease,
+        box-shadow .2s ease;
+    animation: fade-in .2s linear;
 }
 
 .torneo-card:hover {
     transform: translateY(-4px);
-    border-color: color-mix(in srgb, var(--status), transparent 35%);
-    box-shadow: 0 20px 42px rgba(0, 0, 0, .28), 0 0 24px color-mix(in srgb, var(--status) 12%, transparent);
+    border-color: color-mix(in srgb, var(--status), transparent 45%);
+    box-shadow:
+        0 14px 30px rgba(35, 60, 43, .12),
+        0 0 18px color-mix(in srgb, var(--status) 9%, transparent);
 }
 
-.torneo-card.inscripcion_abierta { --status: #9fe0a1; --status-soft: rgba(127, 206, 132, .12); }
-.torneo-card.en_curso { --status: #ffc27c; --status-soft: rgba(255, 174, 99, .12); }
-.torneo-card.finalizado { --status: #c6d0ce; --status-soft: rgba(198, 208, 206, .1); }
-.torneo-card.mi-torneo { border-color: color-mix(in srgb, var(--status), transparent 38%); }
+/* Estados */
+
+.torneo-card.inscripcion_abierta {
+    --status: var(--color-status-open);
+    --status-soft: var(--color-status-open-soft);
+}
+
+.torneo-card.en_curso {
+    --status: var(--color-status-progress);
+    --status-soft: var(--color-status-progress-soft);
+}
+
+.torneo-card.finalizado {
+    --status: var(--color-status-finished);
+    --status-soft: var(--color-status-finished-soft);
+}
+
+.torneo-card.mi-torneo {
+    border-color: color-mix(in srgb, var(--status), transparent 45%);
+}
+
+/* =========================================
+    ACCIONES SUPERIORES
+========================================= */
 
 .torneo-card__actions {
     position: absolute;
-    z-index: 1;
+    z-index: 3;
     inset: 13px 13px auto;
     min-height: 34px;
     display: flex;
@@ -47,16 +82,19 @@
 
 .torneo-card__owner {
     padding: 6px 10px;
-    color: #d9f4d2;
+    color: var(--color-primary);
     font-size: .72rem;
     font-weight: 700;
     letter-spacing: .02em;
-    border: 1px solid rgba(161, 218, 147, .28);
+    border: 1px solid color-mix(in srgb, var(--color-primary), transparent 75%);
     border-radius: 999px;
-    background: rgba(10, 30, 21, .76);
+    background: var(--color-primary-soft);
 }
 
-.torneo-card__actions-spacer { flex: 1; }
+.torneo-card__actions-spacer {
+    flex: 1;
+}
+
 .torneo-card__icon-button {
     width: 36px;
     height: 36px;
@@ -64,16 +102,37 @@
     place-items: center;
     padding: 8px;
     cursor: pointer;
-    border: 1px solid rgba(215, 235, 211, .2);
+    border: 1px solid var(--color-border);
     border-radius: 12px;
-    background: rgba(6, 22, 15, .72);
-    transition: background-color .18s ease, transform .18s ease, border-color .18s ease;
+    background: var(--color-surface);
+    transition:
+        background-color .18s ease,
+        transform .18s ease,
+        border-color .18s ease;
 }
 
-.torneo-card__icon-button:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .13); }
-.torneo-card__icon-button img { width: 100%; height: 100%; object-fit: contain; }
-.torneo-card__icon-button--delete:hover { border-color: #e58f83; }
-.torneo-card__icon-button--join:hover { border-color: var(--status); }
+.torneo-card__icon-button:hover {
+    transform: translateY(-1px);
+    background: var(--color-surface-secondary);
+}
+
+.torneo-card__icon-button img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.torneo-card__icon-button--delete:hover {
+    border-color: #d98278;
+}
+
+.torneo-card__icon-button--join:hover {
+    border-color: var(--status);
+}
+
+/* =========================================
+    CONTENIDO
+========================================= */
 
 .torneo-card__content {
     width: 100%;
@@ -96,34 +155,86 @@
     outline-offset: 3px;
 }
 
-.torneo-card__identity { display: flex; flex-direction: column; align-items: center; text-align: center; }
+/* =========================================
+    IDENTIDAD DEL TORNEO
+========================================= */
+
+.torneo-card__identity {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
 .torneo-card__logo-wrap {
     width: 72px;
     height: 72px;
     display: grid;
     place-items: center;
     margin: 0 0 11px;
-    border-radius: 22px;
+    overflow: visible;
+    border-radius: 0;
 }
+
 .torneo-card__logo-wrap img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    border-radius: inherit;
+    object-fit: contain;
+    border-radius: 0;
     transition: transform .2s ease;
 }
-.torneo-card:hover .torneo-card__logo-wrap img { transform: scale(1.06); }
+
+/* Zoom únicamente para el logo predeterminado */
+
+.torneo-card:not(.tiene-imagen):hover .torneo-card__logo-wrap img {
+    transform: scale(1.06);
+}
+
+/* Estado */
+
 .torneo-card__status {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
+    padding: 6px 11px;
     color: var(--status);
     font-size: .73rem;
     font-weight: 700;
+    border: 1px solid color-mix(in srgb, var(--status), transparent 78%);
+    border-radius: 999px;
+    background: var(--status-soft);
 }
-.torneo-card__status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--status); box-shadow: 0 0 10px color-mix(in srgb, var(--status), transparent 28%); animation: change-1 2.5s ease-in-out infinite;}
-.torneo-card__name { max-width: 100%; margin: 9px 0 3px; overflow-wrap: anywhere; color: #f1f7ef; font-size: 1.2rem; font-weight: 720; line-height: 1.25; }
-.torneo-card__category { margin: 0; color: #a9bdad; font-size: .83rem; }
+
+.torneo-card__status-dot {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: var(--status);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--status), transparent 28%);
+    animation: change-1 2.5s ease-in-out infinite;
+}
+
+.torneo-card__name {
+    max-width: 100%;
+    margin: 9px 0 3px;
+    overflow-wrap: anywhere;
+    color: var(--color-text);
+    font-size: 1.2rem;
+    font-weight: 720;
+    line-height: 1.25;
+}
+
+.torneo-card__category {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: .83rem;
+}
+
+/* =========================================
+    DATOS DEL TORNEO
+    MISMO ESTILO CON Y SIN FOTOGRAFÍA
+========================================= */
 
 .torneo-card__details {
     display: grid;
@@ -131,38 +242,255 @@
     gap: 9px;
     margin-top: 17px;
 }
+
 .torneo-card__detail {
     min-width: 0;
-    min-height: 40px;
+    min-height: 42px;
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 10px;
-    color: #d0dfd1;
+    gap: 9px;
+    padding: 9px 11px;
+    color: var(--color-text-secondary);
     font-size: .78rem;
-    border: 1px solid rgba(193, 218, 190, .12);
+    font-weight: 500;
+    border: 1px solid var(--color-border);
     border-radius: 11px;
-    background: rgba(255, 255, 255, .035);
+    background: var(--color-surface-secondary);
+    transition:
+        border-color .18s ease,
+        background-color .18s ease;
 }
-.torneo-card__detail img { width: 16px; height: 16px; flex: 0 0 16px; object-fit: contain; opacity: .82; }
-.torneo-card__detail span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.torneo-card__detail--prize { grid-column: 1 / -1; border-color: color-mix(in srgb, var(--status), transparent 82%); background: var(--status-soft); }
-.torneo-card__detail--empty { visibility: hidden; }
-.torneo-card__detail strong { color: #eff8ec; }
-.torneo-card__open-hint { display: flex; justify-content: space-between; margin-top: auto; padding-top: 14px; color: #91a797; font-size: .76rem; }
-.torneo-card__open-hint span { color: var(--status); font-size: 1rem; }
+
+.torneo-card__detail img {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+    object-fit: contain;
+    opacity: .75;
+}
+
+.torneo-card__detail span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.torneo-card__detail--prize {
+    grid-column: 1 / -1;
+    border-color: color-mix(in srgb, var(--color-primary), transparent 78%);
+    background: var(--color-primary-soft);
+}
+
+.torneo-card__detail--prize img {
+    opacity: .9;
+}
+
+.torneo-card__detail--empty {
+    visibility: hidden;
+}
+
+.torneo-card__detail strong {
+    color: var(--color-text);
+    font-weight: 700;
+}
+
+/* =========================================
+    INDICADOR DE APERTURA
+========================================= */
+
+.torneo-card__open-hint {
+    display: flex;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 14px;
+    color: var(--color-text-muted);
+    font-size: .76rem;
+}
+
+.torneo-card__open-hint span {
+    color: var(--status);
+    font-size: 1rem;
+}
+
+/* =========================================
+    LIQUID GLASS - FOTOGRAFÍA
+========================================= */
+
+.torneo-card.tiene-imagen .torneo-card__identity {
+    position: relative;
+    isolation: isolate;
+    width: calc(100% + 40px);
+    min-height: 190px;
+    margin: -55px -20px 0;
+    padding: 75px 20px 20px;
+    justify-content: flex-end;
+    overflow: hidden;
+    border-radius: 21px 21px 0 0;
+}
+
+/* Contenedor de la fotografía */
+
+.torneo-card.tiene-imagen .torneo-card__logo-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border-radius: 0;
+}
+
+/* Fotografía estática, sin zoom */
+
+.torneo-card.tiene-imagen .torneo-card__logo-wrap img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 15%;
+    border-radius: 0;
+    transform: none;
+    transition: none;
+}
+
+/* Degradado de contraste */
+
+.torneo-card.tiene-imagen .torneo-card__logo-wrap::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+        to bottom,
+        rgba(5, 20, 13, .10) 0%,
+        rgba(5, 20, 13, .22) 30%,
+        rgba(5, 20, 13, .62) 62%,
+        rgba(5, 20, 13, .94) 100%
+    );
+    pointer-events: none;
+}
+
+/* =========================================
+    LIQUID GLASS - TEXTOS DE IDENTIDAD
+========================================= */
+
+.torneo-card.tiene-imagen .torneo-card__status,
+.torneo-card.tiene-imagen .torneo-card__name,
+.torneo-card.tiene-imagen .torneo-card__category {
+    position: relative;
+    z-index: 2;
+}
+
+.torneo-card.tiene-imagen .torneo-card__status {
+    color: #ffffff;
+    background: rgba(10, 28, 18, .68);
+    border-color: rgba(255, 255, 255, .30);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, .4);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.torneo-card.tiene-imagen .torneo-card__status-dot {
+    box-shadow: 0 0 8px var(--status);
+}
+
+.torneo-card.tiene-imagen .torneo-card__name {
+    margin: 10px 0 5px;
+    color: #f3f8f1;
+    font-size: 1.35rem;
+    font-weight: 750;
+    letter-spacing: -.035em;
+    line-height: 1.2;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, .45);
+    text-wrap: balance;
+}
+
+.torneo-card.tiene-imagen .torneo-card__category {
+    color: rgba(235, 244, 235, .92);
+    font-size: .82rem;
+    font-weight: 500;
+    letter-spacing: .015em;
+    text-shadow: 0 1px 5px rgba(0, 0, 0, .5);
+}
+
+/* =========================================
+    LIQUID GLASS - BOTONES
+========================================= */
+
+.torneo-card.tiene-imagen .torneo-card__icon-button {
+    background: rgba(10, 28, 18, .62);
+    border-color: rgba(255, 255, 255, .35);
+    backdrop-filter: blur(12px) saturate(150%);
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, .18),
+        0 4px 12px rgba(0, 0, 0, .18);
+}
+
+.torneo-card.tiene-imagen .torneo-card__icon-button:hover {
+    background: rgba(10, 28, 18, .82);
+    border-color: rgba(255, 255, 255, .55);
+}
+
+.torneo-card.tiene-imagen .torneo-card__owner {
+    color: #ffffff;
+    background: rgba(10, 28, 18, .70);
+    border-color: rgba(255, 255, 255, .30);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, .12);
+}
+
+/* =========================================
+    RESPONSIVE
+========================================= */
 
 @media (max-width: 480px) {
-    :host { width: 100%; }
-    .torneo-card { min-height: 310px; border-radius: 19px; }
-    .torneo-card__content { padding: 52px 16px 15px; }
-    .torneo-card__logo-wrap { width: 64px; height: 64px; border-radius: 19px; }
-    .torneo-card__logo-wrap img {
+    :host {
         width: 100%;
-        height: 100%;
+    }
+
+    .torneo-card {
+        min-height: 310px;
+        border-radius: 19px;
+    }
+
+    .torneo-card__content {
+        padding: 52px 16px 15px;
+    }
+
+    .torneo-card__logo-wrap {
+        width: 64px;
+        height: 64px;
+    }
+
+    .torneo-card.tiene-imagen .torneo-card__identity {
+        width: calc(100% + 32px);
+        min-height: 180px;
+        margin: -52px -16px 0;
+        padding: 70px 16px 18px;
+    }
+
+    .torneo-card.tiene-imagen .torneo-card__name {
+        font-size: 1.22rem;
     }
 }
 
+/* =========================================
+    ACCESIBILIDAD
+========================================= */
+
 @media (prefers-reduced-motion: reduce) {
-    .torneo-card, .torneo-card__icon-button, .torneo-card__logo-wrap img { transition: none; }
+    .torneo-card,
+    .torneo-card__icon-button,
+    .torneo-card__logo-wrap img {
+        transition: none;
+    }
+
+    .torneo-card__status-dot {
+        animation: none;
+    }
 }

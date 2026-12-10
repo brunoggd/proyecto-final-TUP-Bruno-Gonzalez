@@ -358,6 +358,51 @@ export class TorneosPageComponent implements OnInit, OnDestroy {
     });
   }
 
+  eliminarFotoTorneo(
+    editor: {
+      finalizarEliminacionFoto(): void;
+      errorAlEliminarFoto(mensaje: string): void;
+    }
+  ): void {
+    if (!this.torneoSeleccionado) return;
+
+    const idTorneo = this.torneoSeleccionado.id_torneo;
+
+    this.torneosService.removeFoto(idTorneo).subscribe({
+      next: (respuesta) => {
+        // Actualizamos el torneo abierto en el editor.
+        this.torneoSeleccionado = {
+          ...this.torneoSeleccionado,
+          foto_torneo: respuesta.foto_torneo
+        };
+
+        // Actualizamos también el torneo del listado.
+        this.torneos = this.torneos.map(t =>
+          t.id_torneo === idTorneo
+            ? { ...t, foto_torneo: respuesta.foto_torneo }
+            : t
+        );
+
+        // Limpiamos el estado de eliminación en el componente hijo.
+        editor.finalizarEliminacionFoto();
+
+        this.mostrarFeedback(
+          'success',
+          'La foto del torneo se eliminó correctamente.'
+        );
+      },
+      error: (e) => {
+        console.error(e);
+
+        const mensaje = e.error?.error
+          ?? 'No pudimos eliminar la foto del torneo. Intentá de nuevo.';
+
+        // El error se muestra dentro de la sección de fotografía.
+        editor.errorAlEliminarFoto(mensaje);
+      }
+    });
+  }
+
   agregarInscripcion(idTorneo: number): void {
     this.inscripcionesService.create({
       id_persona: this.authService.usuarioId!,

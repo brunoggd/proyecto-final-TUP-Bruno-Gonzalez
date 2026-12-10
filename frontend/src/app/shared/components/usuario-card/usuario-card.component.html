@@ -1,5 +1,5 @@
 <div class="usuario-card">
-    <img [src]="fotoPerfilUrl" alt="user-profile" class="user-img">
+    <img [src]="fotoPerfilUrl" alt="user-profile" class="user-img" (error)="usarFotoPredeterminada($event)">
     <p class="usuario-card__title">
         Hola, {{ authService.nombre }}
     </p>
@@ -23,6 +23,23 @@
                 <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
             </svg>
             <span>Editar perfil</span>
+        </button>
+        <button class="usuario-card__dropdown-item usuario-card__dropdown-item--theme" type="button" (click)="alternarTema()"
+            [attr.aria-label]="themeService.temaActual === 'claro' ? 'Activar tema oscuro' : 'Activar tema claro'">
+        
+            <svg *ngIf="themeService.temaActual === 'claro'" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z" />
+            </svg>
+        
+            <svg *ngIf="themeService.temaActual === 'oscuro'" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path
+                    d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+            </svg>
+        
+            <span>
+                {{ themeService.temaActual === 'claro' ? 'Tema oscuro' : 'Tema claro' }}
+            </span>
         </button>
         <button class="usuario-card__dropdown-item" type="button" (click)="cerrarSesion()">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -55,10 +72,24 @@
 
         <form *ngIf="!cargandoPerfil" class="perfil-modal__form" (submit)="$event.preventDefault(); guardarPerfil()">
             <div class="perfil-modal__photo">
-                <img [src]="vistaPreviaFoto || fotoPerfilUrl" alt="Foto de perfil">
+                <img [src]="vistaPreviaFoto || fotoPerfilUrl" alt="Foto de perfil" (error)="usarFotoPredeterminada($event)">
+            
                 <label for="fotoPerfil">Cambiar foto</label>
-                <input type="file" id="fotoPerfil" accept="image/jpeg,image/png,image/webp" (change)="seleccionarFoto($event)">
-                <button type="button" (click)="subirFotoPerfil()" [disabled]="!fotoSeleccionada || subiendoFoto"> {{ subiendoFoto ? 'Subiendo...' : 'Guardar foto' }} </button>
+            
+                <input type="file" id="fotoPerfil" accept="image/jpeg,image/png,image/webp" (change)="seleccionarFoto($event)"
+                    [disabled]="subiendoFoto || eliminandoFoto">
+            
+                <div class="perfil-modal__photo-actions">
+                    <button class="perfil-modal__photo-save" type="button" (click)="subirFotoPerfil()"
+                        [disabled]="!fotoSeleccionada || subiendoFoto || eliminandoFoto">
+                        {{ subiendoFoto ? 'Subiendo...' : 'Guardar foto' }}
+                    </button>
+            
+                    <button *ngIf="fotoPerfil" class="perfil-modal__photo-delete" type="button" (click)="eliminarFotoPerfil()"
+                        [disabled]="subiendoFoto || eliminandoFoto">
+                        {{ eliminandoFoto ? 'Eliminando...' : 'Eliminar foto' }}
+                    </button>
+                </div>
             </div>
             <div class="perfil-modal__fields">
                 <label class="perfil-modal__field">
@@ -92,7 +123,7 @@
 
             <footer class="perfil-modal__actions">
                 <button class="perfil-modal__cancel" type="button" (click)="cerrarPerfil()" [disabled]="guardandoPerfil">Cancelar</button>
-                <button class="perfil-modal__save" type="submit" [disabled]="guardandoPerfil || !nombre.trim() || !apellido.trim() || !fechaNacimiento">
+                <button class="perfil-modal__save" type="submit" [disabled]="guardandoPerfil || eliminandoFoto || !nombre.trim() || !apellido.trim() || !fechaNacimiento">
                     {{ guardandoPerfil ? 'Guardando...' : 'Guardar cambios' }}
                 </button>
             </footer>

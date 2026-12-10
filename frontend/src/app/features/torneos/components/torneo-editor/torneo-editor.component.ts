@@ -30,10 +30,13 @@ export class TorneoEditorComponent implements OnInit, OnChanges {
   @Output() volver = new EventEmitter<boolean>();
 
   @Output() fotoModificada = new EventEmitter<File>();
+  @Output() fotoEliminada = new EventEmitter<void>();
 
   fotoSeleccionada: File | null = null;
   vistaPreviaFoto: string | null = null;
   errorFoto = '';
+
+  eliminandoFoto = false;
 
   readonly urlBaseFotos = 'http://localhost:3000/uploads/';
 
@@ -130,5 +133,39 @@ export class TorneoEditorComponent implements OnInit, OnChanges {
     if (!this.fotoSeleccionada || this.subiendoFoto) return;
 
     this.fotoModificada.emit(this.fotoSeleccionada);
+  }
+
+  eliminarFoto(): void {
+    if (!this.torneo.foto_torneo || this.subiendoFoto || this.eliminandoFoto) {
+      return;
+    }
+
+    this.errorFoto = '';
+    this.eliminandoFoto = true;
+
+    this.fotoEliminada.emit();
+  }
+
+  usarFotoPredeterminada(event: Event): void {
+    const imagen = event.target as HTMLImageElement;
+
+    if (!imagen.src.endsWith('/tournamentLogo.png')) {
+      imagen.src = 'tournamentLogo.png';
+    }
+  }
+
+  finalizarEliminacionFoto(): void {
+    this.eliminandoFoto = false;
+    this.fotoSeleccionada = null;
+
+    if (this.vistaPreviaFoto) {
+      URL.revokeObjectURL(this.vistaPreviaFoto);
+      this.vistaPreviaFoto = null;
+    }
+  }
+
+  errorAlEliminarFoto(mensaje: string): void {
+    this.errorFoto = mensaje;
+    this.eliminandoFoto = false;
   }
 }
