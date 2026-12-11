@@ -22,7 +22,7 @@
     d- Personalizar el estilo del sistema (tema claro y oscuro) ✓
     e- Cambiar cosas del usuario como nombre, apellido, contraseña, etc ✓
 
-7- Agregar responsividad 🟥
+7- Agregar responsividad 🟨
 
 8- Mejorar el apartado estético ✓
 
@@ -56,7 +56,7 @@
 
 23- Meterlo a un servidor y que funcione 🟥
 
-24- Limpiar código innecesario 🟥
+24- Limpiar código innecesario 🟨
 
 25- Implementar multer para las imágenes ✓
 
@@ -76,6 +76,6 @@
 
 2- Models, controllers y routes de participaciones, porque se generan automáticamente y no deben poder borrarse y actualizarse de la manera básica.
 
-3- Service de roles a falta de uso, lo mismo para participaciones
+3- Service de roles a falta de uso, lo mismo para participaciones ✓
 
-4- Interfaces de participaciones
+4- Interfaces de participaciones ✓

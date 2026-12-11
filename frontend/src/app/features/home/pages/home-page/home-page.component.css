@@ -217,6 +217,7 @@
     max-height: 440px;
     object-fit: contain;
     filter: drop-shadow(0 12px 20px rgba(0, 0, 0, .3));
+    animation: moving 4s linear infinite;
 }
 
 #image-1 {
@@ -231,6 +232,7 @@
     width: min(20%, 220px);
     max-height: 220px;
     margin-bottom: 12px;
+    animation: none;
 }
 
 /* =====================================================
@@ -653,9 +655,12 @@
     ANIMACIONES
 ===================================================== */
 
-#title-1,
-#image-1 {
+#title-1 {
     animation: fade-in .6s ease-in-out;
+}
+
+#image-1 {
+    animation: moving 4s ease-in-out infinite;
 }
 
 /* =====================================================

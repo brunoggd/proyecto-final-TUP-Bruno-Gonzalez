@@ -3,21 +3,13 @@ import { BrowserModule } from '@angular/platform-browser';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-import { PersonaCardComponent } from './features/personas/components/persona-card/persona-card.component';
-import { PersonasPageComponent } from './features/personas/pages/personas-page/personas-page.component';
 import { TorneoCardComponent } from './features/torneos/components/torneo-card/torneo-card.component';
 import { TorneosPageComponent } from './features/torneos/pages/torneos-page/torneos-page.component';
 import { PartidoCardComponent } from './features/partidos/components/partido-card/partido-card.component';
 import { PartidosPageComponent } from './features/partidos/pages/partidos-page/partidos-page.component';
-import { RolCardComponent } from './features/roles/components/rol-card/rol-card.component';
-import { RolesPageComponent } from './features/roles/pages/roles-page/roles-page.component';
 import { CategoriaCardComponent } from './features/categorias/components/categoria-card/categoria-card.component';
 import { CategoriasPageComponent } from './features/categorias/pages/categorias-page/categorias-page.component';
 import { CategoriaAltaComponent } from './features/categorias/components/categoria-alta/categoria-alta.component';
-import { InscripcionCardComponent } from './features/inscripciones/components/inscripcion-card/inscripcion-card.component';
-import { InscripcionesPageComponent } from './features/inscripciones/pages/inscripciones-page/inscripciones-page.component';
-import { ParticipacionCardComponent } from './features/participaciones/components/participacion-card/participacion-card.component';
-import { ParticipacionesPageComponent } from './features/participaciones/pages/participaciones-page/participaciones-page.component';
 import { HomePageComponent } from './features/home/pages/home-page/home-page.component';
 import { Loader1Component } from './shared/components/loader-1/loader-1.component';
 import { RouterLink } from '@angular/router';
@@ -44,21 +36,13 @@ import { WeatherSearcherComponent } from './features/weather/components/weather-
 @NgModule({
   declarations: [
     AppComponent,
-    PersonaCardComponent,
-    PersonasPageComponent,
     TorneoCardComponent,
     TorneosPageComponent,
     PartidoCardComponent,
     PartidosPageComponent,
-    RolCardComponent,
-    RolesPageComponent,
     CategoriaCardComponent,
     CategoriaAltaComponent,
     CategoriasPageComponent,
-    InscripcionCardComponent,
-    InscripcionesPageComponent,
-    ParticipacionCardComponent,
-    ParticipacionesPageComponent,
     HomePageComponent,
     Loader1Component,
     HeaderComponent,
